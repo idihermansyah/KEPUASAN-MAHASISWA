@@ -270,7 +270,9 @@
     gap: 12px;
   }
   .progress-bar-bg { flex: 1; min-width: 180px; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
-  .progress-bar-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #10b981, #2563eb); border-radius: 999px; transition: width 0.3s ease; }
+  .progress-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #10b981, #2563eb); border-radius: 999px; transition: width 0.3s ease; }
+  .req-star { color: #dc2626; font-weight: 800; }
+  .field-invalid { border: 2px solid #dc2626 !important; background-color: #fef2f2 !important; }
   .aspek-accordion {
     border: 1px solid #cbd5e1;
     border-radius: 14px;
@@ -432,25 +434,26 @@
 </nav>
 
 <div class="container">
-  <!-- TAB 1: FORMULIR KUESIONER DIGITAL -->
+  <!-- TAB 1: FORMULIR KUESIONER DIGITAL (SEMUA BIDANG WAJIB DIISI) -->
   <div id="tab1" class="tab-content active">
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;">
         <div>
-          <span class="badge badge-good">INSTRUMEN RESMI SPMI UNILED • 7 PILAR (49 INDIKATOR)</span>
+          <span class="badge badge-bad">SEMUA KOLOM WAJIB DIISI (*) • 7 PILAR (49 INDIKATOR)</span>
           <h2 style="margin:8px 0 4px 0;color:var(--primary);">Formulir Survei Tingkat Kepuasan & Kepentingan Layanan Kemahasiswaan</h2>
-          <p style="font-size:13px;color:var(--muted);margin-top:0;">Lengkapi identitas akademik Anda dan berikan penilaian objektif pada 7 Aspek Layanan Kemahasiswaan (Skala 1–5; pilih N/A apabila belum pernah menggunakan layanan terkait).</p>
+          <p style="font-size:13px;color:var(--muted);margin-top:0;">Seluruh bidang identitas, 49 indikator Kepuasan &amp; Kepentingan, evaluasi global, serta 4 kolom aspirasi tertulis <strong>wajib diisi lengkap</strong> sebelum dikirim (pilih <em>N/A</em> hanya jika belum pernah menggunakan layanan terkait).</p>
         </div>
         <button type="button" onclick="isiSimulasiCepatForm()" style="background:#eff6ff;color:#1e3a8a;border:1px solid #bfdbfe;padding:9px 14px;border-radius:10px;font-weight:700;font-size:12px;cursor:pointer;">✨ Isi Contoh Cepat (Uji Coba)</button>
       </div>
       <div class="progress-wrap">
-        <div style="font-size:12.5px;font-weight:700;color:#1e3a8a;">📋 Kesiapan Instrumen: <span id="status_progres_form">49 / 49 Indikator Terkonfigurasi & Siap Dikirim</span></div>
+        <div style="font-size:12.5px;font-weight:700;color:#1e3a8a;">📋 Progres Pengisian Wajib: <span id="status_progres_form">0 / 109 Bidang Wajib Terisi (0%)</span></div>
         <div class="progress-bar-bg"><div id="bar_progres_form" class="progress-bar-fill"></div></div>
       </div>
       <div class="grid-2" style="margin-bottom:14px;">
-        <div><label><strong>[DEM-01] Nomor Pokok Mahasiswa (NPM)</strong></label><input type="text" id="f_npm" placeholder="Contoh: 2411106" required></div>
-        <div><label><strong>[DEM-03] Program Studi & Fakultas</strong></label>
-          <select id="f_prodi">
+        <div><label><strong>[DEM-01] Nomor Pokok Mahasiswa (NPM) <span class="req-star">*</span></strong></label><input type="text" id="f_npm" placeholder="Wajib diisi — Contoh: 2411106" required></div>
+        <div><label><strong>[DEM-03] Program Studi &amp; Fakultas <span class="req-star">*</span></strong></label>
+          <select id="f_prodi" required>
+            <option value="">-- Wajib Pilih Program Studi --</option>
             <option value="S1 Manajemen (FEB)">S1 Manajemen (FEB)</option>
             <option value="S1 Bisnis Digital (FEB)">S1 Bisnis Digital (FEB)</option>
             <option value="S2 Ilmu Manajemen / Magister Manajemen (FEB)">S2 Ilmu Manajemen / Magister Manajemen (FEB)</option>
@@ -459,8 +462,9 @@
             <option value="S1 Rekayasa Perangkat Lunak (FST)">S1 Rekayasa Perangkat Lunak (FST)</option>
           </select>
         </div>
-        <div><label><strong>[DEM-04] Semester Saat Ini</strong></label>
-          <select id="f_sem">
+        <div><label><strong>[DEM-04] Semester Saat Ini <span class="req-star">*</span></strong></label>
+          <select id="f_sem" required>
+            <option value="">-- Wajib Pilih Semester --</option>
             <option value="Semester 1 - 2">Semester 1 - 2</option>
             <option value="Semester 3 - 4">Semester 3 - 4</option>
             <option value="Semester 5 - 6">Semester 5 - 6</option>
@@ -468,15 +472,17 @@
             <option value="Semester > 8 / Pascasarjana">Semester &gt; 8 / Pascasarjana</option>
           </select>
         </div>
-        <div><label><strong>[DEM-05] Keaktifan Organisasi Kemahasiswaan</strong></label>
-          <select id="f_orm">
+        <div><label><strong>[DEM-05] Keaktifan Organisasi Kemahasiswaan <span class="req-star">*</span></strong></label>
+          <select id="f_orm" required>
+            <option value="">-- Wajib Pilih Status Ormawa --</option>
             <option value="Pengurus Inti / Anggota Aktif Ormawa">Pengurus Inti / Anggota Aktif Ormawa</option>
             <option value="Pernah Mengikuti Kegiatan Ormawa (Peserta)">Pernah Mengikuti Kegiatan Ormawa (Peserta)</option>
             <option value="Belum Pernah Terlibat dalam Ormawa">Belum Pernah Terlibat dalam Ormawa</option>
           </select>
         </div>
-        <div><label><strong>[DEM-06] Status Penerima Beasiswa</strong></label>
-          <select id="f_bea">
+        <div><label><strong>[DEM-06] Status Penerima Beasiswa <span class="req-star">*</span></strong></label>
+          <select id="f_bea" required>
+            <option value="">-- Wajib Pilih Status Beasiswa --</option>
             <option value="Penerima KIP-Kuliah">Penerima KIP-Kuliah</option>
             <option value="Penerima Beasiswa Yayasan / Prestasi UNILED">Penerima Beasiswa Yayasan / Prestasi UNILED</option>
             <option value="Penerima Beasiswa Pemerintah Daerah / Swasta / Lainnya">Penerima Beasiswa Pemerintah Daerah / Swasta / Lainnya</option>
@@ -488,32 +494,34 @@
       <div id="wadah_form_49"></div>
 
       <div class="grid-2" style="margin-top:16px;">
-        <div><label><strong>[GLB-01] Kepuasan Global Terhadap Totalitas Layanan UNILED</strong></label>
-          <select id="f_glb1">
+        <div><label><strong>[GLB-01] Kepuasan Global Terhadap Totalitas Layanan UNILED <span class="req-star">*</span></strong></label>
+          <select id="f_glb1" required>
+            <option value="">-- Wajib Pilih Skor Kepuasan Global --</option>
             <option value="5">5 - Sangat Puas</option>
-            <option value="4" selected>4 - Puas</option>
+            <option value="4">4 - Puas</option>
             <option value="3">3 - Cukup Puas</option>
             <option value="2">2 - Tidak Puas</option>
             <option value="1">1 - Sangat Tidak Puas</option>
           </select>
         </div>
-        <div><label><strong>[GLB-02] Kesediaan Merekomendasikan UNILED (NPS)</strong></label>
-          <select id="f_glb2">
+        <div><label><strong>[GLB-02] Kesediaan Merekomendasikan UNILED (NPS) <span class="req-star">*</span></strong></label>
+          <select id="f_glb2" required>
+            <option value="">-- Wajib Pilih Skor Rekomendasi --</option>
             <option value="5">5 - Sangat Merekomendasikan</option>
-            <option value="4" selected>4 - Merekomendasikan</option>
+            <option value="4">4 - Merekomendasikan</option>
             <option value="3">3 - Ragu-ragu / Netral</option>
             <option value="2">2 - Tidak Merekomendasikan</option>
             <option value="1">1 - Sangat Tidak Merekomendasikan</option>
           </select>
         </div>
-        <div><label><strong>[KUA-01] Aspek Layanan Paling Memuaskan</strong></label><input type="text" id="f_kua1" placeholder="Tuliskan layanan yang paling memuaskan..."></div>
-        <div><label><strong>[KUA-02] Kendala Utama & Paling Mendesak Diperbaiki</strong></label><input type="text" id="f_kua2" placeholder="Tuliskan kendala yang perlu segera diperbaiki..."></div>
-        <div><label><strong>[KUA-03] Harapan Inovasi Layanan Digital / Fasilitas Baru</strong></label><input type="text" id="f_kua3" placeholder="Contoh: Pembayaran UKT QRIS, Surat Aktif 1-Klik..."></div>
-        <div><label><strong>[KUA-04] Saran & Kritik Konstruktif Lainnya</strong></label><input type="text" id="f_kua4" placeholder="Saran tambahan untuk kemajuan UNILED..."></div>
+        <div><label><strong>[KUA-01] Aspek Layanan Paling Memuaskan <span class="req-star">*</span></strong></label><input type="text" id="f_kua1" placeholder="Wajib diisi — Tuliskan layanan yang paling memuaskan..." required></div>
+        <div><label><strong>[KUA-02] Kendala Utama &amp; Paling Mendesak Diperbaiki <span class="req-star">*</span></strong></label><input type="text" id="f_kua2" placeholder="Wajib diisi — Tuliskan kendala yang perlu segera diperbaiki..." required></div>
+        <div><label><strong>[KUA-03] Harapan Inovasi Layanan Digital / Fasilitas Baru <span class="req-star">*</span></strong></label><input type="text" id="f_kua3" placeholder="Wajib diisi — Contoh: Pembayaran UKT QRIS, Surat Aktif 1-Klik..." required></div>
+        <div><label><strong>[KUA-04] Saran &amp; Kritik Konstruktif Lainnya <span class="req-star">*</span></strong></label><input type="text" id="f_kua4" placeholder="Wajib diisi — Tuliskan saran untuk kemajuan UNILED (atau 'Tidak ada')..." required></div>
       </div>
 
       <div style="margin-top:18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
-        <button class="btn-submit" onclick="kirimKuesionerBaru()">✅ Kirim Kuesioner & Perbarui Dashboard Secara Real-Time</button>
+        <button class="btn-submit" onclick="kirimKuesionerBaru()">✅ Kirim Kuesioner &amp; Perbarui Dashboard Secara Real-Time</button>
         <button type="button" onclick="sinkronkanAntreanOffline()" id="btnSyncOffline" style="display:none;background:#f59e0b;color:#0f172a;border:none;min-height:46px;padding:12px 18px;border-radius:11px;font-weight:800;font-size:13px;cursor:pointer;">🔄 Kirim Antrean Tersimpan</button>
         <span id="notif_kirim" style="font-weight:700;color:#059669;font-size:13px;"></span>
       </div>
@@ -567,11 +575,11 @@
   <div id="tab4" class="tab-content">
     <div class="card">
       <h3 style="margin-top:0;">Peringkat 49 Indikator Layanan Berdasarkan Kesenjangan Harapan (GAP = P - I)</h3>
-      <div style="overflow-x:auto;"><table id="tabel_49_t4"></table></div>
+      <div class="table-responsive"><table id="tabel_49_t4"></table></div>
     </div>
     <div class="card">
-      <h3 style="margin-top:0;">Rekaman Aspirasi & Saran Kualitatif Mahasiswa ([KUA-01] s.d. [KUA-04])</h3>
-      <div style="overflow-x:auto;"><table id="tabel_kua_t4"></table></div>
+      <h3 style="margin-top:0;">Rekaman Aspirasi &amp; Saran Kualitatif Mahasiswa ([KUA-01] s.d. [KUA-04])</h3>
+      <div class="table-responsive"><table id="tabel_kua_t4"></table></div>
     </div>
   </div>
 
@@ -584,12 +592,12 @@
       <div class="kpi-card"><div class="lbl">Net Promoter Score (NPS)</div><div class="val">+10.0</div><div class="sub">Promoter: 6 | Detractor: 4</div></div>
     </div>
     <div class="grid-2">
-      <div class="card"><h3 style="margin-top:0;">Analisis Key Drivers (Korelasi Pearson r & Standardized Beta β)</h3><canvas id="chartDrivers_T5"></canvas></div>
+      <div class="card"><h3 style="margin-top:0;">Analisis Key Drivers (Korelasi Pearson r &amp; Standardized Beta β)</h3><canvas id="chartDrivers_T5"></canvas></div>
       <div class="card"><h3 style="margin-top:0;">Segmentasi Klaster Pengalaman Mahasiswa</h3><canvas id="chartKlaster_T5"></canvas></div>
     </div>
     <div class="card">
-      <h3 style="margin-top:0;">Komparasi Segmentasi Perilaku & Demografi (Beasiswa, Ormawa & Semester)</h3>
-      <div style="overflow-x:auto;">
+      <h3 style="margin-top:0;">Komparasi Segmentasi Perilaku &amp; Demografi (Beasiswa, Ormawa &amp; Semester)</h3>
+      <div class="table-responsive">
         <table>
           <tr><th>Dimensi</th><th>Kategori Segmen</th><th>n</th><th>Proporsi</th><th>Kepuasan (P)</th><th>Kepentingan (I)</th><th>GAP</th><th>Utilisasi</th></tr>
           <tr><td><strong>Status Beasiswa</strong></td><td>Mahasiswa Mandiri (Non-Beasiswa)</td><td>11</td><td>55.0%</td><td><strong>3.991</strong></td><td>4.289</td><td>-0.298</td><td>6.09/7</td></tr><tr><td><strong>Status Beasiswa</strong></td><td>Penerima Beasiswa / Bantuan</td><td>9</td><td>45.0%</td><td><strong>3.524</strong></td><td>3.676</td><td>-0.151</td><td>5.56/7</td></tr><tr><td><strong>Keaktifan Ormawa</strong></td><td>Aktif / Peserta Ormawa</td><td>2</td><td>10.0%</td><td><strong>3.235</strong></td><td>3.276</td><td>-0.041</td><td>7.0/7</td></tr><tr><td><strong>Keaktifan Ormawa</strong></td><td>Non-Ormawa (Belum Terlibat)</td><td>18</td><td>90.0%</td><td><strong>3.842</strong></td><td>4.095</td><td>-0.253</td><td>5.72/7</td></tr><tr><td><strong>Tingkat Semester</strong></td><td>Semester 1 - 2</td><td>17</td><td>85.0%</td><td><strong>3.817</strong></td><td>4.083</td><td>-0.266</td><td>5.65/7</td></tr><tr><td><strong>Tingkat Semester</strong></td><td>Semester 5 - 6</td><td>2</td><td>10.0%</td><td><strong>3.566</strong></td><td>3.592</td><td>-0.026</td><td>7.0/7</td></tr><tr><td><strong>Tingkat Semester</strong></td><td>Semester 7 - 8</td><td>1</td><td>5.0%</td><td><strong>3.599</strong></td><td>3.673</td><td>-0.075</td><td>7.0/7</td></tr>
@@ -616,7 +624,7 @@
 
       <div class="sub-nav">
         <button id="btnLapUniv" class="active-sub" onclick="bukaSubLaporan('lap_univ', this)">🏛️ Laporan Resmi Tingkat UNIVERSITAS</button>
-        <button id="btnLapFak" onclick="bukaSubLaporan('lap_fak', this)">🏢 Laporan Resmi Tingkat FAKULTAS (FEB & FST)</button>
+        <button id="btnLapFak" onclick="bukaSubLaporan('lap_fak', this)">🏢 Laporan Resmi Tingkat FAKULTAS (FEB &amp; FST)</button>
         <button id="btnLapProdi" onclick="bukaSubLaporan('lap_prodi', this)">🎓 Laporan Resmi Tingkat PROGRAM STUDI (6 Prodi)</button>
       </div>
 
@@ -628,9 +636,9 @@
         <p>Berdasarkan analisis kuadran <em>Importance-Performance Analysis</em> (cut-off Kepuasan = <strong>3.681</strong>; cut-off Kepentingan = <strong>4.013</strong>), pilar layanan yang masuk ke dalam <strong>Kuadran I (Prioritas Utama / Concentrate Here)</strong> adalah: <strong>X1: Organisasi Kemahasiswaan, X2: Administrasi Kemahasiswaan, X3: Kesejahteraan & Beasiswa, X4: Konseling & Psikologis, X5: Karakter & Orientasi, X6: Penalaran, Minat & Bakat, X7: Kesehatan & Keselamatan</strong>. Apabila seluruh aspek pada Kuadran I ditingkatkan hingga memenuhi standar mutu 4.00, IKM Universitas diproyeksikan meningkat menjadi <strong>4.000 (80.00%)</strong>.</p>
         <h3>III. REKOMENDASI KEPUTUSAN RAPAT TINJAUAN MANAJEMEN (RTM) REKTORAT</h3>
         <ol>
-          <li><strong>Revitalisasi Fasilitas Kesehatan, Sanitasi & Konseling:</strong> Pembenahan segera sanitasi toilet kampus, operasional penuh klinik P3K beserta obat-obatan dasar, dan pembukaan jadwal konseling psikologis daring/tatap muka.</li>
-          <li><strong>Transformasi Digital Layanan Mahasiswa (eCampus):</strong> Integrasi pembayaran UKT berbasis QRIS, penerbitan surat aktif kuliah & SKPI digital satu klik, serta penertiban input jadwal kuliah dosen pada server akademik.</li>
-          <li><strong>Akselerasi Onboarding & Prestasi Mahasiswa:</strong> Sosialisasi aktif seluruh 7 layanan kemahasiswaan bagi mahasiswa Semester 1–2 untuk menekan tingkat ketidaktahuan layanan (N/A) serta pendampingan intensif PKM dan P2MW.</li>
+          <li><strong>Revitalisasi Fasilitas Kesehatan, Sanitasi &amp; Konseling:</strong> Pembenahan segera sanitasi toilet kampus, operasional penuh klinik P3K beserta obat-obatan dasar, dan pembukaan jadwal konseling psikologis daring/tatap muka.</li>
+          <li><strong>Transformasi Digital Layanan Mahasiswa (eCampus):</strong> Integrasi pembayaran UKT berbasis QRIS, penerbitan surat aktif kuliah &amp; SKPI digital satu klik, serta penertiban input jadwal kuliah dosen pada server akademik.</li>
+          <li><strong>Akselerasi Onboarding &amp; Prestasi Mahasiswa:</strong> Sosialisasi aktif seluruh 7 layanan kemahasiswaan bagi mahasiswa Semester 1–2 untuk menekan tingkat ketidaktahuan layanan (N/A) serta pendampingan intensif PKM dan P2MW.</li>
         </ol>
       </div>
 
@@ -638,20 +646,22 @@
       <div id="lap_fak" class="sub-lap">
         <h3>LAPORAN KOMPARATIF LAYANAN KEMAHASISWAAN TINGKAT FAKULTAS (FEB vs FST)</h3>
         <p>Evaluasi tingkat Fakultas membandingkan capaian mutu layanan kemahasiswaan antara <strong>Fakultas Ekonomi dan Bisnis (FEB)</strong> yang membawahi 3 Program Studi (S1 Manajemen, S1 Bisnis Digital, S2 Ilmu Manajemen) dengan <strong>Fakultas Sains dan Teknologi (FST)</strong> yang membawahi 3 Program Studi (S1 Sistem Informasi, S1 Sains Data, S1 Rekayasa Perangkat Lunak).</p>
-        <table style="margin:14px 0;">
-          <tr><th>Unit Fakultas</th><th>Responden (n)</th><th>Rata-rata Kepuasan (P)</th><th>IKM Fakultas (%)</th><th>Rata-rata Kepentingan (I)</th><th>GAP (P - I)</th></tr>
-          <tr><td><strong>Fakultas Ekonomi dan Bisnis (FEB)</strong></td><td>8 mhs</td><td><strong>3.762 / 5.00</strong></td><td><strong>75.25%</strong></td><td>3.867</td><td><strong>-0.105</strong></td></tr>
-          <tr><td><strong>Fakultas Sains dan Teknologi (FST)</strong></td><td>12 mhs</td><td><strong>3.614 / 5.00</strong></td><td><strong>72.27%</strong></td><td>4.111</td><td><strong>-0.497</strong></td></tr>
-        </table>
+        <div class="table-responsive">
+          <table style="margin:14px 0;">
+            <tr><th>Unit Fakultas</th><th>Responden (n)</th><th>Rata-rata Kepuasan (P)</th><th>IKM Fakultas (%)</th><th>Rata-rata Kepentingan (I)</th><th>GAP (P - I)</th></tr>
+            <tr><td><strong>Fakultas Ekonomi dan Bisnis (FEB)</strong></td><td>8 mhs</td><td><strong>3.762 / 5.00</strong></td><td><strong>75.25%</strong></td><td>3.867</td><td><strong>-0.105</strong></td></tr>
+            <tr><td><strong>Fakultas Sains dan Teknologi (FST)</strong></td><td>12 mhs</td><td><strong>3.614 / 5.00</strong></td><td><strong>72.27%</strong></td><td>4.111</td><td><strong>-0.497</strong></td></tr>
+          </table>
+        </div>
         <p><strong>Hasil Uji Beda Statistik Antar-Fakultas:</strong> Pengujian hipotesis komparatif menghasilkan nilai Welch's <em>t</em> = <strong>0.258</strong> (<em>p</em> = <strong>0.7992</strong>, Cohen's <em>d</em> = <strong>+0.105</strong>), yang menunjukkan kualitas pelayanan kemahasiswaan relatif merata dan homogen di antara mahasiswa FEB dan FST.</p>
-        <p><strong>Rekomendasi Tingkat Dekanat FEB & FST:</strong> Dekanat FEB difokuskan pada penguatan inkubasi kewirausahaan UMKM/bisnis digital dan tata kelola hibah HIMA/BEM, sedangkan Dekanat FST difokuskan pada percepatan digitalisasi layanan persuratan terintegrasi <em>eCampus</em> dan pendampingan hibah PKM/riset teknologi.</p>
+        <p><strong>Rekomendasi Tingkat Dekanat FEB &amp; FST:</strong> Dekanat FEB difokuskan pada penguatan inkubasi kewirausahaan UMKM/bisnis digital dan tata kelola hibah HIMA/BEM, sedangkan Dekanat FST difokuskan pada percepatan digitalisasi layanan persuratan terintegrasi <em>eCampus</em> dan pendampingan hibah PKM/riset teknologi.</p>
       </div>
 
       <!-- 6.3 LAPORAN RESMI TINGKAT PROGRAM STUDI -->
       <div id="lap_prodi" class="sub-lap">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
           <h3 style="margin:0;">LAPORAN RESMI KEMAHASISWAAN BERDASARKAN TINGKAT PROGRAM STUDI</h3>
-          <div style="min-width:340px;">
+          <div style="min-width:min(100%, 340px);">
             <select id="pilih_laporan_prodi" onchange="renderLaporanProdiTerpilih()">
               <option value="ALL_PRODI">📋 Tampilkan Seluruh 6 Program Studi (Rekap Lengkap)</option>
               <option value="S1 Manajemen (FEB)">🎓 S1 Manajemen (FEB)</option>
@@ -672,16 +682,17 @@
   <div id="tab7" class="tab-content">
     <div class="grid-2">
       <div class="card">
-        <h3 style="margin-top:0;color:#1e3a8a;">➕ Tambah Akun Admin atau Operator Baru</h3>
-        <p style="font-size:12.5px;color:#475569;margin-top:0;">Daftarkan dosen, staf SPMI, atau operator Program Studi agar dapat masuk ke <strong>Laman Admin (7 Menu)</strong> maupun <strong>Laman Operator (5 Menu)</strong>.</p>
+        <h3 id="judul_form_akun" style="margin-top:0;color:#1e3a8a;">➕ Tambah Akun Admin atau Operator Baru</h3>
+        <p style="font-size:12.5px;color:#475569;margin-top:0;">Daftarkan atau perbarui akun dosen, staf SPMI, maupun operator Program Studi agar dapat masuk ke <strong>Laman Admin (7 Menu)</strong> maupun <strong>Laman Operator (5 Menu)</strong>.</p>
+        <input type="hidden" id="usr_edit_index" value="-1">
         <div style="margin-bottom:10px;">
-          <label><strong>Nama Lengkap & Gelar</strong></label>
+          <label><strong>Nama Lengkap &amp; Gelar</strong></label>
           <input type="text" id="usr_nama" placeholder="Contoh: Dr. Budi Santoso, M.Kom.">
         </div>
         <div style="margin-bottom:10px;">
           <label><strong>Unit Kerja / Program Studi</strong></label>
           <select id="usr_unit">
-            <option value="Biro Kemahasiswaan & SPMI Universitas">Biro Kemahasiswaan & SPMI Universitas</option>
+            <option value="Biro Kemahasiswaan & SPMI Universitas">Biro Kemahasiswaan &amp; SPMI Universitas</option>
             <option value="S1 Manajemen (FEB)">S1 Manajemen (FEB)</option>
             <option value="S1 Bisnis Digital (FEB)">S1 Bisnis Digital (FEB)</option>
             <option value="S2 Ilmu Manajemen / Magister Manajemen (FEB)">S2 Ilmu Manajemen / Magister Manajemen (FEB)</option>
@@ -699,21 +710,49 @@
             </select>
           </div>
           <div>
+            <label><strong>Status Akun</strong></label>
+            <select id="usr_status">
+              <option value="Aktif">Aktif</option>
+              <option value="Nonaktif">Nonaktif</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2" style="gap:10px;margin-bottom:14px;">
+          <div>
             <label><strong>Username / Email Login</strong></label>
             <input type="text" id="usr_email" placeholder="nama@uniled.ac.id">
           </div>
+          <div>
+            <label><strong>PIN / Kata Sandi Akses</strong></label>
+            <input type="text" id="usr_pin" placeholder="Minimal 4 karakter, misal: FST2026">
+          </div>
         </div>
-        <div style="margin-bottom:14px;">
-          <label><strong>PIN / Kata Sandi Akses</strong></label>
-          <input type="text" id="usr_pin" placeholder="Minimal 4 karakter, misal: FST2026">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="btn_simpan_akun" class="btn-submit" style="background:#1e3a8a;flex:1;" onclick="simpanAkunPengelola()">💾 Simpan &amp; Aktifkan Akun Baru</button>
+          <button id="btn_batal_edit_akun" type="button" onclick="batalEditAkun()" style="display:none;padding:10px 16px;border-radius:10px;border:1px solid #cbd5e1;background:#f8fafc;cursor:pointer;font-weight:700;">Batal Edit</button>
         </div>
-        <button class="btn-submit" style="background:#1e3a8a;" onclick="tambahAkunPengelola()">💾 Simpan & Aktifkan Akun Baru</button>
         <div id="notif_tambah_akun" style="margin-top:10px;font-size:12.5px;font-weight:700;color:#059669;"></div>
       </div>
 
       <div class="card">
-        <h3 style="margin-top:0;color:#0f172a;">📋 Daftar Akun Admin & Operator Terdaftar</h3>
-        <p style="font-size:12.5px;color:#475569;margin-top:0;">Seluruh akun di bawah ini aktif dan dapat langsung digunakan untuk otorisasi pada tombol peran di bagian atas website.</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+          <h3 style="margin:0;color:#0f172a;">📋 Daftar Akun Admin &amp; Operator Terdaftar</h3>
+          <span id="badge_jumlah_akun" class="badge badge-good">4 Akun Terdaftar</span>
+        </div>
+        <p style="font-size:12.5px;color:#475569;margin-top:0;">Gunakan kolom pencarian, filter peran/status, serta tombol <strong>Edit</strong> atau <strong>Hapus</strong> untuk mengelola hak akses pengelola.</p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:8px;margin-bottom:12px;">
+          <input type="text" id="cari_akun_pengelola" onkeyup="renderTabelAkunPengelola()" placeholder="🔍 Cari nama, unit, atau email...">
+          <select id="filter_role_akun" onchange="renderTabelAkunPengelola()">
+            <option value="ALL">Semua Peran (Admin &amp; Operator)</option>
+            <option value="ADMIN">Hanya ADMIN (7 Menu)</option>
+            <option value="OPERATOR">Hanya OPERATOR (5 Menu)</option>
+          </select>
+          <select id="filter_status_akun" onchange="renderTabelAkunPengelola()">
+            <option value="ALL">Semua Status</option>
+            <option value="Aktif">Status: Aktif</option>
+            <option value="Nonaktif">Status: Nonaktif</option>
+          </select>
+        </div>
         <div class="table-responsive">
           <table id="tabel_akun_pengelola"></table>
         </div>
@@ -722,10 +761,10 @@
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
         <div>
-          <h3 style="margin:0;color:#1e3a8a;">🛡️ Log Audit Keamanan Sistem & Ketahanan Akses (Security & Resilience Log)</h3>
+          <h3 style="margin:0;color:#1e3a8a;">🛡️ Log Audit Keamanan Sistem &amp; Ketahanan Akses (Security &amp; Resilience Log)</h3>
           <p style="margin:4px 0 0 0;font-size:12.5px;color:#475569;">Mencatat aktivitas login peran, percobaan gagal (anti-brute force), sanitasi input XSS, dan sinkronisasi antrean jaringan.</p>
         </div>
-        <span class="badge badge-good">Proteksi Sesi Idle 15 Menit & Rate-Limit Aktif</span>
+        <span class="badge badge-good">Proteksi Sesi Idle 15 Menit &amp; Rate-Limit Aktif</span>
       </div>
       <div class="table-responsive">
         <table id="tabel_audit_keamanan"></table>
@@ -772,7 +811,7 @@ function catatLogKeamanan(aktor, aktivitas, status) {
 function renderTabelAuditKeamanan() {
   const el = document.getElementById('tabel_audit_keamanan');
   if (!el) return;
-  let html = '<tr><th>Waktu</th><th>Aktor / Modul</th><th>Aktivitas Keamanan & Akses</th><th>Status</th></tr>';
+  let html = '<tr><th>Waktu</th><th>Aktor / Modul</th><th>Aktivitas Keamanan &amp; Akses</th><th>Status</th></tr>';
   LOG_KEAMANAN_SISTEM.forEach(l => {
     const cls = l.status === 'DITOLAK' ? 'badge-bad' : (l.status === 'PERINGATAN' ? 'badge-warn' : 'badge-good');
     html += `<tr><td><code>${l.waktu}</code></td><td><strong>${escapeHTML(l.aktor)}</strong></td><td>${escapeHTML(l.aktivitas)}</td><td><span class="badge ${cls}">${l.status}</span></td></tr>`;
@@ -808,7 +847,7 @@ function perbaruiStatusKoneksiUI() {
   const btnSync = document.getElementById('btnSyncOffline');
   if (navigator.onLine) {
     badge.className = 'live-pill';
-    badge.innerHTML = `<span class="live-dot"></span> ONLINE & SINKRON • ${DATA_RESPONDEN.length} RESPONDEN`;
+    badge.innerHTML = `<span class="live-dot"></span> ONLINE &amp; SINKRON • ${DATA_RESPONDEN.length} RESPONDEN`;
     if (antrean.length > 0) {
       sinkronkanAntreanOffline();
     } else if (btnSync) {
@@ -840,6 +879,8 @@ function simpanDrafFormulirLokal() {
       sem: document.getElementById('f_sem').value,
       orm: document.getElementById('f_orm').value,
       bea: document.getElementById('f_bea').value,
+      glb1: document.getElementById('f_glb1').value,
+      glb2: document.getElementById('f_glb2').value,
       kua1: document.getElementById('f_kua1').value,
       kua2: document.getElementById('f_kua2').value,
       kua3: document.getElementById('f_kua3').value,
@@ -859,6 +900,8 @@ function pulihkanDrafFormulirLokal() {
     if (d.sem) document.getElementById('f_sem').value = d.sem;
     if (d.orm) document.getElementById('f_orm').value = d.orm;
     if (d.bea) document.getElementById('f_bea').value = d.bea;
+    if (d.glb1) document.getElementById('f_glb1').value = d.glb1;
+    if (d.glb2) document.getElementById('f_glb2').value = d.glb2;
     if (d.kua1) document.getElementById('f_kua1').value = d.kua1;
     if (d.kua2) document.getElementById('f_kua2').value = d.kua2;
     if (d.kua3) document.getElementById('f_kua3').value = d.kua3;
@@ -998,22 +1041,23 @@ function bangunForm49() {
   let html = '';
   ASPEK_LIST.forEach((a, idxA) => {
     const itemsAspek = DATA_INDIKATOR.filter(d => d.Aspek === a.pref);
-    html += `<details class="aspek-accordion" ${idxA === 0 ? 'open' : ''}>
-      <summary><span>📌 ${a.kd}: LAYANAN ${a.nama.toUpperCase()} (7 INDIKATOR)</span><span class="badge badge-good">Klik Buka / Tutup</span></summary>
+    html += `<details id="acc_${a.kd}" class="aspek-accordion" ${idxA === 0 ? 'open' : ''}>
+      <summary><span>📌 ${a.kd}: LAYANAN ${a.nama.toUpperCase()} (7 INDIKATOR — WAJIB DIISI <span class="req-star">*</span>)</span><span id="badge_aspek_${a.kd}" class="badge badge-warn">0 / 14 Terisi</span></summary>
       <div class="aspek-body">`;
     for (let b = 1; b <= 7; b++) {
       const infoItem = itemsAspek[b - 1];
       const kodeButir = infoItem ? infoItem.Kode : `${a.pref}-0${b}`;
       const teksButir = infoItem ? infoItem['Deskripsi Indikator Layanan'] : `Indikator layanan ${a.nama} ke-${b}`;
       html += `<div class="indikator-box">
-        <div style="font-weight:800;color:#1e3a8a;margin-bottom:4px;">[${kodeButir}]</div>
+        <div style="font-weight:800;color:#1e3a8a;margin-bottom:4px;">[${kodeButir}] <span class="req-star">*</span></div>
         <div style="color:#334155;margin-bottom:8px;min-height:36px;">${escapeHTML(teksButir)}</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
           <div>
-            <span style="font-size:10.5px;font-weight:700;color:#059669;">[A] Kepuasan (P)</span>
-            <select id="p_${a.kd}_${b}" style="font-size:12px;padding:6px 8px;min-height:36px;">
+            <span style="font-size:10.5px;font-weight:700;color:#059669;">[A] Kepuasan (P) <span class="req-star">*</span></span>
+            <select id="p_${a.kd}_${b}" onchange="perbaruiProgresFormulirWajib()" required style="font-size:12px;padding:6px 8px;min-height:36px;">
+              <option value="">-- Pilih Kepuasan --</option>
               <option value="5">5 - Sangat Puas</option>
-              <option value="4" selected>4 - Puas</option>
+              <option value="4">4 - Puas</option>
               <option value="3">3 - Cukup Puas</option>
               <option value="2">2 - Tidak Puas</option>
               <option value="1">1 - Sangat Tdk Puas</option>
@@ -1021,9 +1065,10 @@ function bangunForm49() {
             </select>
           </div>
           <div>
-            <span style="font-size:10.5px;font-weight:700;color:#d97706;">[B] Kepentingan (I)</span>
-            <select id="i_${a.kd}_${b}" style="font-size:12px;padding:6px 8px;min-height:36px;">
-              <option value="5" selected>5 - Sangat Penting</option>
+            <span style="font-size:10.5px;font-weight:700;color:#d97706;">[B] Kepentingan (I) <span class="req-star">*</span></span>
+            <select id="i_${a.kd}_${b}" onchange="perbaruiProgresFormulirWajib()" required style="font-size:12px;padding:6px 8px;min-height:36px;">
+              <option value="">-- Pilih Kepentingan --</option>
+              <option value="5">5 - Sangat Penting</option>
               <option value="4">4 - Penting</option>
               <option value="3">3 - Cukup Penting</option>
               <option value="2">2 - Tidak Penting</option>
@@ -1038,14 +1083,63 @@ function bangunForm49() {
   wadah.innerHTML = html;
 }
 
+function perbaruiProgresFormulirWajib() {
+  const idWajibUtama = ['f_npm', 'f_prodi', 'f_sem', 'f_orm', 'f_bea', 'f_glb1', 'f_glb2', 'f_kua1', 'f_kua2', 'f_kua3', 'f_kua4'];
+  let terisi = 0;
+  const totalWajib = idWajibUtama.length + (7 * 7 * 2); // 11 + 98 = 109 bidang wajib
+
+  idWajibUtama.forEach(idEl => {
+    const el = document.getElementById(idEl);
+    if (el && el.value.trim() !== '') {
+      terisi++;
+      el.classList.remove('field-invalid');
+    }
+  });
+
+  ASPEK_LIST.forEach(a => {
+    let terisiAspek = 0;
+    for (let b = 1; b <= 7; b++) {
+      const elP = document.getElementById(`p_${a.kd}_${b}`);
+      const elI = document.getElementById(`i_${a.kd}_${b}`);
+      if (elP && elP.value !== '') { terisi++; terisiAspek++; elP.classList.remove('field-invalid'); }
+      if (elI && elI.value !== '') { terisi++; terisiAspek++; elI.classList.remove('field-invalid'); }
+    }
+    const bdgAspek = document.getElementById(`badge_aspek_${a.kd}`);
+    if (bdgAspek) {
+      bdgAspek.innerText = terisiAspek === 14 ? '✅ 14 / 14 Lengkap' : `${terisiAspek} / 14 Terisi`;
+      bdgAspek.className = terisiAspek === 14 ? 'badge badge-good' : 'badge badge-warn';
+    }
+  });
+
+  const persen = Math.round((terisi / totalWajib) * 100);
+  const lbl = document.getElementById('status_progres_form');
+  const bar = document.getElementById('bar_progres_form');
+  if (lbl) lbl.innerText = `${terisi} / ${totalWajib} Bidang Wajib Terisi (${persen}%)`;
+  if (bar) bar.style.width = `${persen}%`;
+  return terisi === totalWajib;
+}
+
 function isiSimulasiCepatForm() {
   document.getElementById('f_npm').value = '2611' + Math.floor(100 + Math.random() * 899);
+  document.getElementById('f_prodi').value = 'S1 Manajemen (FEB)';
+  document.getElementById('f_sem').value = 'Semester 3 - 4';
+  document.getElementById('f_orm').value = 'Pernah Mengikuti Kegiatan Ormawa (Peserta)';
+  document.getElementById('f_bea').value = 'Penerima KIP-Kuliah';
+  ASPEK_LIST.forEach(a => {
+    for (let b = 1; b <= 7; b++) {
+      document.getElementById(`p_${a.kd}_${b}`).value = '4';
+      document.getElementById(`i_${a.kd}_${b}`).value = '5';
+    }
+  });
+  document.getElementById('f_glb1').value = '4';
+  document.getElementById('f_glb2').value = '5';
   document.getElementById('f_kua1').value = 'Pelayanan staf administrasi kemahasiswaan ramah dan responsif';
   document.getElementById('f_kua2').value = 'Ketersediaan obat P3K klinik kampus dan sanitasi toilet perlu ditingkatkan';
   document.getElementById('f_kua3').value = 'Integrasi pembayaran UKT QRIS dan surat aktif kuliah 1-klik di eCampus';
   document.getElementById('f_kua4').value = 'Perbanyak sosialisasi beasiswa dan pelatihan PKM sejak semester awal';
+  perbaruiProgresFormulirWajib();
   document.getElementById('notif_kirim').style.color = '#1e3a8a';
-  document.getElementById('notif_kirim').innerText = '✨ Contoh isian mahasiswa siap! Klik tombol hijau di bawah untuk mengirim & menguji dashboard.';
+  document.getElementById('notif_kirim').innerText = '✨ Seluruh 109 bidang wajib terisi otomatis! Klik tombol hijau di bawah untuk mengirim.';
 }
 
 function kirimKuesionerBaru() {
@@ -1055,11 +1149,65 @@ function kirimKuesionerBaru() {
     document.getElementById('notif_kirim').innerText = '⏳ Mohon tunggu 4 detik sebelum mengirim kuesioner berikutnya (Proteksi Anti-Spam).';
     return;
   }
+
+  // Validasi menyeluruh: SEMUA 109 bidang wajib diisi tanpa terkecuali
+  const daftarCekWajib = [
+    { id: 'f_npm', label: '[DEM-01] Nomor Pokok Mahasiswa (NPM)', acc: null },
+    { id: 'f_prodi', label: '[DEM-03] Program Studi & Fakultas', acc: null },
+    { id: 'f_sem', label: '[DEM-04] Semester Saat Ini', acc: null },
+    { id: 'f_orm', label: '[DEM-05] Keaktifan Organisasi Kemahasiswaan', acc: null },
+    { id: 'f_bea', label: '[DEM-06] Status Penerima Beasiswa', acc: null }
+  ];
+  ASPEK_LIST.forEach(a => {
+    for (let b = 1; b <= 7; b++) {
+      daftarCekWajib.push({ id: `p_${a.kd}_${b}`, label: `${a.kd} Butir ke-${b} [A] Kepuasan`, acc: `acc_${a.kd}` });
+      daftarCekWajib.push({ id: `i_${a.kd}_${b}`, label: `${a.kd} Butir ke-${b} [B] Kepentingan`, acc: `acc_${a.kd}` });
+    }
+  });
+  daftarCekWajib.push(
+    { id: 'f_glb1', label: '[GLB-01] Kepuasan Global Layanan UNILED', acc: null },
+    { id: 'f_glb2', label: '[GLB-02] Kesediaan Merekomendasikan UNILED', acc: null },
+    { id: 'f_kua1', label: '[KUA-01] Aspek Layanan Paling Memuaskan', acc: null },
+    { id: 'f_kua2', label: '[KUA-02] Kendala Utama & Mendesak Diperbaiki', acc: null },
+    { id: 'f_kua3', label: '[KUA-03] Harapan Inovasi Layanan Digital', acc: null },
+    { id: 'f_kua4', label: '[KUA-04] Saran & Kritik Konstruktif Lainnya', acc: null }
+  );
+
+  let itemKosongPertama = null;
+  let jumlahKosong = 0;
+  daftarCekWajib.forEach(item => {
+    const el = document.getElementById(item.id);
+    if (!el || el.value.trim() === '') {
+      jumlahKosong++;
+      if (el) el.classList.add('field-invalid');
+      if (!itemKosongPertama) itemKosongPertama = item;
+    } else {
+      el.classList.remove('field-invalid');
+    }
+  });
+
+  if (itemKosongPertama) {
+    if (itemKosongPertama.acc) {
+      const accEl = document.getElementById(itemKosongPertama.acc);
+      if (accEl) accEl.open = true;
+    }
+    const targetEl = document.getElementById(itemKosongPertama.id);
+    if (targetEl) {
+      targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      targetEl.focus();
+    }
+    document.getElementById('notif_kirim').style.color = '#dc2626';
+    document.getElementById('notif_kirim').innerText = `⚠️ Formulir wajib diisi 100%! Masih ada ${jumlahKosong} bidang kosong (dimulai dari: ${itemKosongPertama.label}).`;
+    return;
+  }
+
   const npmMentah = document.getElementById('f_npm').value.trim();
   const npm = escapeHTML(npmMentah);
-  if (!npm || !/^[a-zA-Z0-9.\-_]{4,20}$/.test(npmMentah)) {
+  if (!/^[a-zA-Z0-9.\-_]{4,20}$/.test(npmMentah)) {
+    document.getElementById('f_npm').classList.add('field-invalid');
+    document.getElementById('f_npm').focus();
     document.getElementById('notif_kirim').style.color = '#dc2626';
-    document.getElementById('notif_kirim').innerText = '⚠️ Mohon isi NPM yang valid (4–20 karakter alfanumerik).';
+    document.getElementById('notif_kirim').innerText = '⚠️ Format NPM tidak valid (gunakan 4–20 karakter huruf/angka tanpa spasi).';
     return;
   }
   const prodi = document.getElementById('f_prodi').value;
@@ -1083,10 +1231,10 @@ function kirimKuesionerBaru() {
     sem: document.getElementById('f_sem').value, orm: document.getElementById('f_orm').value, bea: document.getElementById('f_bea').value,
     p: pArr, i: iArr, glb1: parseFloat(document.getElementById('f_glb1').value), glb2: parseFloat(document.getElementById('f_glb2').value),
     klaster: '1. Advocates / Loyal Champions (Baru)',
-    kua1: escapeHTML(document.getElementById('f_kua1').value) || '-',
-    kua2: escapeHTML(document.getElementById('f_kua2').value) || '-',
-    kua3: escapeHTML(document.getElementById('f_kua3').value) || '-',
-    kua4: escapeHTML(document.getElementById('f_kua4').value) || '-'
+    kua1: escapeHTML(document.getElementById('f_kua1').value.trim()),
+    kua2: escapeHTML(document.getElementById('f_kua2').value.trim()),
+    kua3: escapeHTML(document.getElementById('f_kua3').value.trim()),
+    kua4: escapeHTML(document.getElementById('f_kua4').value.trim())
   };
   WAKTU_TERAKHIR_KIRIM = sekarang;
   localStorage.removeItem(STORAGE_KEY_DRAFT_FORM);
@@ -1296,42 +1444,148 @@ function renderLaporanProdiTerpilih() {
 function renderTabelAkunPengelola() {
   const tbl = document.getElementById('tabel_akun_pengelola');
   if (!tbl) return;
-  let html = '<tr><th>Nama Pengelola</th><th>Unit / Prodi</th><th>Peran</th><th>Email Login</th><th>PIN</th><th>Status</th></tr>';
-  DAFTAR_AKUN_PENGELOLA.forEach(u => {
-    const bdg = u.role === 'ADMIN' ? '<span class="badge badge-warn">ADMIN (7 Menu)</span>' : '<span class="badge badge-good">OPERATOR (5 Menu)</span>';
-    html += `<tr><td><strong>${escapeHTML(u.nama)}</strong></td><td>${escapeHTML(u.unit)}</td><td>${bdg}</td><td><code>${escapeHTML(u.email)}</code></td><td><code>${escapeHTML(u.pin)}</code></td><td><span class="badge badge-good">${u.status}</span></td></tr>`;
+  const kataCari = (document.getElementById('cari_akun_pengelola')?.value || '').toLowerCase().trim();
+  const filterRole = document.getElementById('filter_role_akun')?.value || 'ALL';
+  const filterStatus = document.getElementById('filter_status_akun')?.value || 'ALL';
+
+  const terfilter = DAFTAR_AKUN_PENGELOLA.map((u, idx) => ({ ...u, idxAsli: idx })).filter(u => {
+    const cocokTeks = u.nama.toLowerCase().includes(kataCari) ||
+                      u.unit.toLowerCase().includes(kataCari) ||
+                      u.email.toLowerCase().includes(kataCari);
+    const cocokRole = (filterRole === 'ALL') || (u.role === filterRole);
+    const cocokStatus = (filterStatus === 'ALL') || (u.status === filterStatus);
+    return cocokTeks && cocokRole && cocokStatus;
   });
+
+  const badgeJml = document.getElementById('badge_jumlah_akun');
+  if (badgeJml) badgeJml.innerText = `${terfilter.length} dari ${DAFTAR_AKUN_PENGELOLA.length} Akun`;
+
+  let html = '<tr><th>Nama Pengelola</th><th>Unit / Prodi</th><th>Peran</th><th>Email &amp; PIN</th><th>Status</th><th style="text-align:center;">Aksi</th></tr>';
+  if (terfilter.length === 0) {
+    html += '<tr><td colspan="6" style="text-align:center;color:#64748b;padding:18px;">Tidak ditemukan akun Admin/Operator yang sesuai dengan kriteria pencarian atau filter.</td></tr>';
+  } else {
+    terfilter.forEach(u => {
+      const bdgRole = u.role === 'ADMIN' ? '<span class="badge badge-warn">ADMIN</span>' : '<span class="badge badge-good">OPERATOR</span>';
+      const bdgStatus = u.status === 'Aktif' ? '<span class="badge badge-good">Aktif</span>' : '<span class="badge badge-bad">Nonaktif</span>';
+      const isUtama = u.email.toLowerCase() === 'admin@uniled.ac.id';
+      const btnHapus = isUtama
+        ? '<span style="font-size:11px;color:#94a3b8;font-weight:700;">🔒 Utama</span>'
+        : `<button type="button" onclick="hapusAkunPengelola(${u.idxAsli})" style="background:#fee2e2;color:#991b1b;border:1px solid #fecaca;padding:5px 9px;border-radius:7px;font-size:11.5px;font-weight:700;cursor:pointer;">🗑️ Hapus</button>`;
+      html += `<tr>
+        <td><strong>${escapeHTML(u.nama)}</strong></td>
+        <td>${escapeHTML(u.unit)}</td>
+        <td>${bdgRole}</td>
+        <td><code>${escapeHTML(u.email)}</code><br><span style="font-size:11px;color:#64748b;">PIN: <code>${escapeHTML(u.pin)}</code></span></td>
+        <td>${bdgStatus}</td>
+        <td style="white-space:nowrap;text-align:center;">
+          <button type="button" onclick="mulaiEditAkun(${u.idxAsli})" style="background:#e0f2fe;color:#075985;border:1px solid #bae6fd;padding:5px 9px;border-radius:7px;font-size:11.5px;font-weight:700;cursor:pointer;margin-right:4px;">✏️ Edit</button>
+          ${btnHapus}
+        </td>
+      </tr>`;
+    });
+  }
   tbl.innerHTML = html;
 }
 
-function tambahAkunPengelola() {
+function mulaiEditAkun(idx) {
+  const u = DAFTAR_AKUN_PENGELOLA[idx];
+  if (!u) return;
+  document.getElementById('usr_edit_index').value = idx;
+  document.getElementById('usr_nama').value = u.nama;
+  document.getElementById('usr_unit').value = u.unit;
+  document.getElementById('usr_role').value = u.role;
+  document.getElementById('usr_status').value = u.status;
+  document.getElementById('usr_email').value = u.email;
+  document.getElementById('usr_pin').value = u.pin;
+
+  document.getElementById('judul_form_akun').innerText = `✏️ Edit Data Akun: ${u.nama}`;
+  document.getElementById('btn_simpan_akun').innerText = '💾 Simpan Perubahan Akun';
+  document.getElementById('btn_simpan_akun').style.background = '#0284c7';
+  document.getElementById('btn_batal_edit_akun').style.display = 'inline-block';
+  document.getElementById('notif_tambah_akun').innerText = '';
+}
+
+function batalEditAkun() {
+  document.getElementById('usr_edit_index').value = '-1';
+  document.getElementById('usr_nama').value = '';
+  document.getElementById('usr_email').value = '';
+  document.getElementById('usr_pin').value = '';
+  document.getElementById('usr_role').value = 'OPERATOR';
+  document.getElementById('usr_status').value = 'Aktif';
+
+  document.getElementById('judul_form_akun').innerText = '➕ Tambah Akun Admin atau Operator Baru';
+  document.getElementById('btn_simpan_akun').innerText = '💾 Simpan & Aktifkan Akun Baru';
+  document.getElementById('btn_simpan_akun').style.background = '#1e3a8a';
+  document.getElementById('btn_batal_edit_akun').style.display = 'none';
+}
+
+function simpanAkunPengelola() {
+  const idxEdit = parseInt(document.getElementById('usr_edit_index').value, 10);
   const nama = escapeHTML(document.getElementById('usr_nama').value.trim());
   const unit = document.getElementById('usr_unit').value;
   const role = document.getElementById('usr_role').value;
+  const status = document.getElementById('usr_status').value;
   const email = escapeHTML(document.getElementById('usr_email').value.trim());
   const pin = escapeHTML(document.getElementById('usr_pin').value.trim());
   const notif = document.getElementById('notif_tambah_akun');
+
   if (!nama || !email || pin.length < 4) {
     notif.style.color = '#dc2626';
     notif.innerText = '⚠️ Lengkapi Nama, Email Login, dan PIN minimal 4 karakter.';
     return;
   }
-  DAFTAR_AKUN_PENGELOLA.push({ nama, unit, role, email, pin, status: 'Aktif' });
+
+  const duplikat = DAFTAR_AKUN_PENGELOLA.some((u, i) => i !== idxEdit && u.email.toLowerCase() === email.toLowerCase());
+  if (duplikat) {
+    notif.style.color = '#dc2626';
+    notif.innerText = '⚠️ Username / Email tersebut sudah terdaftar pada akun lain.';
+    return;
+  }
+
+  if (idxEdit >= 0 && DAFTAR_AKUN_PENGELOLA[idxEdit]) {
+    DAFTAR_AKUN_PENGELOLA[idxEdit] = { nama, unit, role, email, pin, status };
+    catatLogKeamanan('Administrator', `Memperbarui data akun ${role}: ${email} (${status})`, 'AMAN');
+    notif.style.color = '#0284c7';
+    notif.innerText = `✅ Perubahan pada akun ${email} berhasil disimpan!`;
+    batalEditAkun();
+  } else {
+    DAFTAR_AKUN_PENGELOLA.push({ nama, unit, role, email, pin, status });
+    catatLogKeamanan('Administrator', `Menambahkan akun ${role} baru: ${email}`, 'AMAN');
+    notif.style.color = '#059669';
+    notif.innerText = `✅ Akun ${role} (${email}) berhasil ditambahkan dan siap digunakan login!`;
+    batalEditAkun();
+  }
   renderTabelAkunPengelola();
-  catatLogKeamanan('Administrator', `Menambahkan akun ${role} baru: ${email}`, 'AMAN');
-  notif.style.color = '#059669';
-  notif.innerText = `✅ Akun ${role} (${email}) berhasil ditambahkan dan siap digunakan login!`;
-  document.getElementById('usr_nama').value = '';
-  document.getElementById('usr_email').value = '';
-  document.getElementById('usr_pin').value = '';
+}
+
+function hapusAkunPengelola(idx) {
+  const target = DAFTAR_AKUN_PENGELOLA[idx];
+  if (!target || target.email.toLowerCase() === 'admin@uniled.ac.id') return;
+  const emailHapus = target.email;
+  const roleHapus = target.role;
+  DAFTAR_AKUN_PENGELOLA.splice(idx, 1);
+  if (parseInt(document.getElementById('usr_edit_index').value, 10) === idx) {
+    batalEditAkun();
+  }
+  renderTabelAkunPengelola();
+  catatLogKeamanan('Administrator', `Menghapus akun ${roleHapus}: ${emailHapus}`, 'PERINGATAN');
+  const notif = document.getElementById('notif_tambah_akun');
+  if (notif) {
+    notif.style.color = '#dc2626';
+    notif.innerText = `🗑️ Akun ${emailHapus} telah dihapus dari daftar pengelola.`;
+  }
 }
 
 bangunForm49();
 pulihkanDrafFormulirLokal();
-['f_npm', 'f_prodi', 'f_sem', 'f_orm', 'f_bea', 'f_kua1', 'f_kua2', 'f_kua3', 'f_kua4'].forEach(idEl => {
+['f_npm', 'f_prodi', 'f_sem', 'f_orm', 'f_bea', 'f_glb1', 'f_glb2', 'f_kua1', 'f_kua2', 'f_kua3', 'f_kua4'].forEach(idEl => {
   const el = document.getElementById(idEl);
-  if (el) el.addEventListener('input', simpanDrafFormulirLokal);
+  if (el) {
+    el.addEventListener('input', () => { simpanDrafFormulirLokal(); perbaruiProgresFormulirWajib(); });
+    el.addEventListener('change', () => { simpanDrafFormulirLokal(); perbaruiProgresFormulirWajib(); });
+  }
 });
+perbaruiProgresFormulirWajib();
 perbaruiDashboard();
 bangunTab4Dan5();
 renderLaporanProdiTerpilih();
