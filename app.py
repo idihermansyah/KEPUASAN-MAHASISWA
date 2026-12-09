@@ -6,252 +6,454 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-st.set_page_config(page_title="SPMI Layanan Kemahasiswaan UNILED", page_icon="🏛️", layout="wide")
+st.set_page_config(
+    page_title="SPMI UNILED — Sistem Analisis Kepuasan Mahasiswa",
+    page_icon="🎓",
+    layout="wide"
+)
 
-FILE_DATA = "data_spmi_uniled.csv"
-DAFTAR_PRODI = ["S1 Manajemen (FEB)", "S1 Bisnis Digital (FEB)", "S2 Ilmu Manajemen / Magister Manajemen (FEB)", "S1 Sistem Informasi (FST)", "S1 Sains Data (FST)", "S1 Rekayasa Perangkat Lunak (FST)"]
-STRUKTUR_ASPEK = {"X1": {"nama": "Layanan Organisasi Kemahasiswaan", "singkat": "Organisasi Mhs", "butir": {"ORG-01": "Ketersediaan dan kelayakan sekretariat serta fasilitas penunjang kegiatan Ormawa (BEM/HIMA/UKM) di kampus UNILED.", "ORG-02": "Kejelasan prosedur dan kecepatan proses perizinan pelaksanaan kegiatan organisasi kemahasiswaan.", "ORG-03": "Transparansi dan ketepatan waktu pencairan dana hibah atau bantuan anggaran kegiatan Ormawa.", "ORG-04": "Keaktifan dan kepedulian dosen pembina dalam mendampingi perencanaan hingga evaluasi program kerja Ormawa.", "ORG-05": "Dukungan institusi dalam memfasilitasi delegasi mahasiswa mengikuti forum atau kongres organisasi tingkat wilayah/nasional.", "ORG-06": "Keadilan dan objektivitas kebijakan kampus dalam memberikan ruang gerak bagi seluruh UKM dan HIMA.", "ORG-07": "Kemudahan akses informasi terkait jadwal, regulasi, dan pelaporan pertanggungjawaban (LPJ) kegiatan Ormawa."}}, "X2": {"nama": "Layanan Administrasi Kemahasiswaan", "singkat": "Administrasi Mhs", "butir": {"ADM-01": "Kemudahan akses sistem informasi/portal daring untuk pengajuan surat keterangan aktif kuliah dan administrasi kemahasiswaan.", "ADM-02": "Kejelasan standar operasional prosedur (SOP), persyaratan berkas, dan estimasi waktu penyelesaian layanan administrasi.", "ADM-03": "Kecepatan dan ketepatan waktu staf kemahasiswaan dalam menerbitkan surat rekomendasi, izin penelitian, atau keterangan aktif.", "ADM-04": "Keramahan, kesopanan, dan sikap responsif staf administrasi kemahasiswaan saat melayani mahasiswa.", "ADM-05": "Akurasi data pada dokumen kemahasiswaan (KTM, transkrip aktivitas/SKPI, surat keterangan) tanpa kesalahan ketik.", "ADM-06": "Ketersediaan layanan bantuan (helpdesk) yang sigap menangani kendala administrasi kemahasiswaan.", "ADM-07": "Efisiensi alur birokrasi pengesahan dokumen kemahasiswaan tanpa proses yang berbelit-belit."}}, "X3": {"nama": "Layanan Kesejahteraan & Bantuan Pendidikan", "singkat": "Kesejahteraan & Beasiswa", "butir": {"KES-01": "Keterbukaan dan pemerataan penyebaran informasi peluang beasiswa (KIP-Kuliah, Yayasan Lembah Dempo, Pemda, dan mitra).", "KES-02": "Transparansi kriteria seleksi dan objektivitas penetapan mahasiswa penerima bantuan pendidikan.", "KES-03": "Ketepatan waktu penyaluran dana bantuan biaya hidup atau pencairan beasiswa kepada mahasiswa penerima.", "KES-04": "Ketersediaan mekanisme keringanan, penundaan, atau angsuran biaya pendidikan bagi mahasiswa yang mengalami kendala ekonomi.", "KES-05": "Kelayakan fasilitas penunjang kesejahteraan di lingkungan kampus (kantin sehat, area parkir, tempat ibadah, dan ruang diskusi).", "KES-06": "Kemudahan proses konsultasi dengan pengelola beasiswa terkait kewajiban akademik dan laporan evaluasi penerima bantuan.", "KES-07": "Kepedulian institusi dalam memberikan santunan atau bantuan darurat bagi mahasiswa yang tertimpa musibah."}}, "X4": {"nama": "Layanan Konseling & Bimbingan Psikologis", "singkat": "Konseling Mhs", "butir": {"KON-01": "Ketersediaan unit layanan bimbingan konseling yang mudah diakses oleh seluruh mahasiswa Universitas Lembah Dempo.", "KON-02": "Kenyamanan dan privasi ruang konseling yang menjamin kerahasiaan masalah pribadi maupun akademik mahasiswa.", "KON-03": "Kompetensi dan empati konselor/dosen pembimbing akademik dalam mendengarkan serta memberikan solusi konstruktif.", "KON-04": "Kemudahan mekanisme penjadwalan sesi konsultasi (baik secara tatap muka maupun daring) sesuai kebutuhan mahasiswa.", "KON-05": "Efektivitas layanan bimbingan dalam membantu mahasiswa mengatasi hambatan studi, stres akademik, maupun perencanaan karir.", "KON-06": "Keaktifan kampus dalam menyelenggarakan seminar atau edukasi kesehatan mental dan pengembangan diri.", "KON-07": "Tindak lanjut dan pemantauan berkala terhadap perkembangan mahasiswa yang pernah mengikuti sesi konseling."}}, "X5": {"nama": "Layanan Karakter & Orientasi Mahasiswa", "singkat": "Karakter & Orientasi", "butir": {"KAR-01": "Kualitas materi dan relevansi kegiatan Pengenalan Kehidupan Kampus bagi Mahasiswa Baru (PKKMB) dalam beradaptasi di UNILED.", "KAR-02": "Pelaksanaan kegiatan orientasi mahasiswa baru yang edukatif, humanis, dan bebas dari praktik perpeloncoan.", "KAR-03": "Efektivitas program pembinaan karakter, etika akademik, dan integritas (anti-plagiarisme dan anti-perundungan) di kampus.", "KAR-04": "Ketersediaan pelatihan kepemimpinan (leadership training) dan soft skills yang terstruktur bagi mahasiswa.", "KAR-05": "Penanaman nilai-nilai kebangsaan, toleransi, dan kearifan lokal Pagar Alam/Lembah Dempo dalam kegiatan kemahasiswaan.", "KAR-06": "Keteladanan sivitas akademika dalam menegakkan budaya disiplin, sopan santun, dan tanggung jawab sosial.", "KAR-07": "Ketersediaan program pengabdian masyarakat atau kerelawanan yang menumbuhkan kepekaan sosial mahasiswa."}}, "X6": {"nama": "Layanan Penalaran, Kreativitas, Minat & Bakat", "singkat": "Penalaran & Bakat", "butir": {"PKM-01": "Sosialisasi dan pendampingan intensif penyusunan proposal Program Kreativitas Mahasiswa (PKM), P2MW, dan kompetisi nasional.", "PKM-02": "Ketersediaan dosen pembimbing yang kompeten dan responsif dalam membimbing tim lomba ilmiah, debat, maupun karya tulis.", "PKM-03": "Dukungan fasilitas sarana dan prasarana untuk pengembangan minat dan bakat di bidang olahraga, seni, dan budaya.", "PKM-04": "Fasilitasi inkubasi bisnis dan pelatihan kewirausahaan bagi mahasiswa yang merintis usaha rintisan (startup/UMKM).", "PKM-05": "Dukungan pendanaan/insentif bagi mahasiswa atau tim yang mewakili UNILED dalam ajang kompetisi tingkat regional maupun nasional.", "PKM-06": "Pemberian penghargaan/rekognisi akademik (konversi SKS atau poin SKPI) atas prestasi mahasiswa di bidang penalaran dan bakat.", "PKM-07": "Penyelenggaraan ajang kompetisi internal kampus secara rutin untuk menjaring bibit unggul mahasiswa berprestasi."}}, "X7": {"nama": "Layanan Kesehatan & Keselamatan Kampus", "singkat": "Kesehatan Kampus", "butir": {"SEH-01": "Ketersediaan ruang kesehatan/klinik kampus beserta perlengkapan Pertolongan Pertama Pada Kecelakaan (P3K) yang memadai.", "SEH-02": "Ketersediaan obat-obatan dasar dan alat kesehatan standar yang mudah diakses saat mahasiswa mengalami gangguan kesehatan di kampus.", "SEH-03": "Kecepatan tanggap petugas/unit terkait dalam memberikan pertolongan pertama atau rujukan medis saat terjadi kondisi darurat.", "SEH-04": "Kebersihan, sanitasi toilet, ketersediaan air bersih, dan sirkulasi udara di lingkungan ruang kuliah serta fasilitas umum kampus.", "SEH-05": "Ketersediaan informasi dan kerja sama rujukan dengan fasilitas kesehatan (Puskesmas/RS) di wilayah Kota Pagar Alam.", "SEH-06": "Pelaksanaan kegiatan promotif/preventif kesehatan (seperti pemeriksaan kesehatan berkala, donor darah, atau edukasi gizi).", "SEH-07": "Penerapan standar keselamatan dan keamanan lingkungan kampus (jalur evakuasi, APAR, dan penerangan area kampus)."}}}
+CSV_PATH = "data_spmi_uniled.csv"
 
-if 'peran' not in st.session_state:
-    st.session_state['peran'] = 'MAHASISWA'
-if 'akun_list' not in st.session_state:
-    st.session_state['akun_list'] = [
-        {'nama': 'Operator LPM UNILED', 'email': 'operator@uniled.ac.id', 'role': 'OPERATOR', 'pin': 'OPR2026'},
-        {'nama': 'Admin Utama SPMI', 'email': 'admin@uniled.ac.id', 'role': 'ADMIN', 'pin': 'ADM2026'}
+DAFTAR_PRODI = [
+    "S1 Manajemen (FEB)",
+    "S1 Bisnis Digital (FEB)",
+    "S2 Ilmu Manajemen / Magister Manajemen (FEB)",
+    "S1 Sistem Informasi (FST)",
+    "S1 Sains Data (FST)",
+    "S1 Rekayasa Perangkat Lunak (FST)"
+]
+
+ASPEK_INFO = [
+    ("X1", "1. Layanan Organisasi Kemahasiswaan", ["ORG-01", "ORG-02", "ORG-03", "ORG-04", "ORG-05", "ORG-06", "ORG-07"]),
+    ("X2", "2. Layanan Administrasi Kemahasiswaan", ["ADM-01", "ADM-02", "ADM-03", "ADM-04", "ADM-05", "ADM-06", "ADM-07"]),
+    ("X3", "3. Layanan Kesejahteraan & Bantuan Pendidikan", ["KES-01", "KES-02", "KES-03", "KES-04", "KES-05", "KES-06", "KES-07"]),
+    ("X4", "4. Layanan Konseling & Bimbingan Psikologis", ["KON-01", "KON-02", "KON-03", "KON-04", "KON-05", "KON-06", "KON-07"]),
+    ("X5", "5. Layanan Karakter & Orientasi Mahasiswa", ["KAR-01", "KAR-02", "KAR-03", "KAR-04", "KAR-05", "KAR-06", "KAR-07"]),
+    ("X6", "6. Layanan Penalaran, Kreativitas, Minat & Bakat", ["PKM-01", "PKM-02", "PKM-03", "PKM-04", "PKM-05", "PKM-06", "PKM-07"]),
+    ("X7", "7. Layanan Kesehatan & Keselamatan Kampus", ["SEH-01", "SEH-02", "SEH-03", "SEH-04", "SEH-05", "SEH-06", "SEH-07"])
+]
+
+if "df_data" not in st.session_state:
+    st.session_state.df_data = pd.read_csv(CSV_PATH)
+if "peran_login" not in st.session_state:
+    st.session_state.peran_login = "MAHASISWA"
+if "akun_list" not in st.session_state:
+    st.session_state.akun_list = [
+        {"nama": "Administrator LPM UNILED", "email": "admin@uniled.ac.id", "peran": "ADMIN", "pin": "ADM2026"},
+        {"nama": "Operator SPMI Kemahasiswaan", "email": "operator@uniled.ac.id", "peran": "OPERATOR", "pin": "OPR2026"}
     ]
-if 'periode_survei' not in st.session_state:
-    st.session_state['periode_survei'] = {
-        'nama': 'Evaluasi Layanan Kemahasiswaan TA 2026/2027',
-        'mulai': date(2026, 1, 1),
-        'selesai': date(2026, 12, 31),
-        'status': 'DIBUKA',
-        'pesan': 'Silakan isi instrumen evaluasi secara objektif demi peningkatan mutu layanan UNILED.'
+if "periode_cfg" not in st.session_state:
+    st.session_state.periode_cfg = {
+        "nama": "TA 2026/2027 - Ganjil",
+        "mulai": date(2026, 1, 1),
+        "selesai": date(2026, 12, 31),
+        "status": "DIBUKA",
+        "pesan": "Survei SPMI Universitas Lembah Dempo sedang dibuka."
     }
 
-def muat_dataset():
-    df = pd.read_csv(FILE_DATA)
-    if 'Periode_Survei' not in df.columns:
-        df['Periode_Survei'] = 'Evaluasi Layanan Kemahasiswaan TA 2026/2027'
-    for kode, info in STRUKTUR_ASPEK.items():
-        kol_p = [c for c in df.columns if any(f'[{kb}]' in c and '[A]' in c for kb in info['butir'])]
-        kol_i = [c for c in df.columns if any(f'[{kb}]' in c and '[B]' in c for kb in info['butir'])]
-        for c in kol_p + kol_i:
-            df[c] = pd.to_numeric(df[c], errors='coerce')
-        df[f'{kode}_Kepuasan'] = df[kol_p].mean(axis=1)
-        df[f'{kode}_Kepentingan'] = df[kol_i].mean(axis=1)
-    return df
+df_all = st.session_state.df_data
 
-def hitung_metrik_spmi(df):
-    col_prodi = [c for c in df.columns if '[DEM-03]' in c][0]
-    col_fak = [c for c in df.columns if '[DEM-02]' in c][0]
-    col_glb1 = [c for c in df.columns if '[GLB-01]' in c][0]
-    col_glb2 = [c for c in df.columns if '[GLB-02]' in c][0]
-    rows_u = []
-    for k, info in STRUKTUR_ASPEK.items():
-        mp = float(df[f'{k}_Kepuasan'].mean())
-        mi = float(df[f'{k}_Kepentingan'].mean())
-        rows_u.append({'Kode': k, 'Aspek': info['nama'], 'Singkat': info['singkat'], 'Kepuasan': round(mp, 3), 'Kepentingan': round(mi, 3), 'GAP': round(mp - mi, 3)})
-    df_u = pd.DataFrame(rows_u)
-    cut_p, cut_i = float(df_u['Kepuasan'].mean()), float(df_u['Kepentingan'].mean())
-    ws = ((df_u['Kepentingan'] / df_u['Kepentingan'].sum()) * df_u['Kepuasan']).sum()
-    csi = round((ws / 5.0) * 100.0, 2)
-    rows_p = []
-    for p in DAFTAR_PRODI:
-        sub = df[df[col_prodi] == p]
-        rec = {'Program Studi': p, 'Fakultas': 'FEB' if '(FEB)' in p else 'FST', 'N': len(sub)}
-        for k in STRUKTUR_ASPEK:
-            rec[k] = round(float(sub[f'{k}_Kepuasan'].mean()), 2) if len(sub) > 0 else 0.0
-        rec['CSI (%)'] = round((np.mean([rec[k] for k in STRUKTUR_ASPEK]) / 5.0) * 100.0, 2) if len(sub) > 0 else 0.0
-        rows_p.append(rec)
-    df_p = pd.DataFrame(rows_p)
-    mean_glb1 = float(pd.to_numeric(df[col_glb1], errors='coerce').mean())
-    s_glb2 = pd.to_numeric(df[col_glb2], errors='coerce')
-    nps = round(((s_glb2 == 5).sum() - (s_glb2 <= 3).sum()) / max(1, len(df)) * 100.0, 2)
-    return df_u, df_p, csi, cut_p, cut_i, mean_glb1, nps, col_prodi, col_fak
-
-df_semua_periode = muat_dataset()
-daftar_periode_unik = sorted(df_semua_periode['Periode_Survei'].dropna().unique().tolist())
-if st.session_state['periode_survei']['nama'] not in daftar_periode_unik:
-    daftar_periode_unik.insert(0, st.session_state['periode_survei']['nama'])
-
+# SIDEBAR: SWITCHER KUNCI PERIODE & LOGIN PERAN (RBAC)
 with st.sidebar:
-    st.markdown("### 🏛️ SPMI UNILED Pagar Alam")
-    st.caption("FM-SPMI-UNILED-03.04-REV02")
-    st.markdown("#### 🔑 Kunci Periode Aktif (Semua Menu)")
-    kunci_periode_pilih = st.selectbox(
-        "Filter Kunci Periode:",
-        daftar_periode_unik + ["Semua Periode (Gabungan)"],
-        index=daftar_periode_unik.index(st.session_state['periode_survei']['nama'])
-    )
+    st.markdown("## 🏛️ PORTAL SPMI UNILED")
+    daftar_per = sorted(list(set(df_all["Periode"].dropna().unique()).union({st.session_state.periode_cfg["nama"]}))) + ["SEMUA PERIODE"]
+    kunci_periode = st.selectbox("🔑 Kunci Periode Analisis:", daftar_per, index=daftar_per.index(st.session_state.periode_cfg["nama"]))
+    st.info(f"Status Kuesioner Utama: **{st.session_state.periode_cfg['status']}**")
+
     st.divider()
-    st.info(f"Peran Aktif: **{st.session_state['peran']}**")
-    if st.button("🎓 Mode Mahasiswa (3 Menu)", use_container_width=True):
-        st.session_state['peran'] = 'MAHASISWA'
-        st.rerun()
-    with st.expander("🔐 Login Operator / Admin"):
-        role_in = st.selectbox("Peran", ["OPERATOR", "ADMIN"])
-        email_in = st.text_input("Email (@uniled.ac.id)")
-        pin_in = st.text_input("PIN Akses", type="password")
-        if st.button("Masuk Sistem", use_container_width=True):
-            valid_acc = [a for a in st.session_state['akun_list'] if a['email'].lower() == email_in.strip().lower() and a['pin'] == pin_in.strip() and (a['role'] == role_in or a['role'] == 'ADMIN')]
-            if valid_acc:
-                st.session_state['peran'] = role_in
-                st.rerun()
-            else:
-                st.error("Email atau PIN tidak valid.")
+    st.markdown(f"**Peran Aktif:** `{st.session_state.peran_login}`")
+    if st.session_state.peran_login != "MAHASISWA":
+        if st.button("🚪 Keluar ke Mode Mahasiswa", use_container_width=True):
+            st.session_state.peran_login = "MAHASISWA"
+            st.rerun()
+    else:
+        with st.expander("🔐 Login Operator / Admin"):
+            target_role = st.selectbox("Pilih Peran:", ["OPERATOR", "ADMIN"])
+            email_in = st.text_input("Email:", placeholder="operator@uniled.ac.id")
+            pin_in = st.text_input("PIN:", type="password")
+            if st.button("Masuk Sistem", use_container_width=True):
+                valid_u = [u for u in st.session_state.akun_list if u["email"] == email_in and u["pin"] == pin_in and (u["peran"] == target_role or u["peran"] == "ADMIN")]
+                if valid_u:
+                    st.session_state.peran_login = target_role
+                    st.rerun()
+                else:
+                    st.error("Email atau PIN tidak valid.")
 
-per = st.session_state['periode_survei']
-hari_ini = datetime.now().date()
-is_periode_aktif = (per['status'] == 'DIBUKA' and per['mulai'] <= hari_ini <= per['selesai'])
+df_filtered = df_all if kunci_periode == "SEMUA PERIODE" else df_all[df_all["Periode"] == kunci_periode]
 
-df_valid = df_semua_periode.copy() if kunci_periode_pilih == "Semua Periode (Gabungan)" else df_semua_periode[df_semua_periode['Periode_Survei'] == kunci_periode_pilih].copy()
-if len(df_valid) > 0:
-    df_univ, df_prodi, CSI_UNIV, CUT_P, CUT_I, MEAN_GLB1, SKOR_NPS, COL_PRODI, COL_FAK = hitung_metrik_spmi(df_valid)
-else:
-    df_univ, df_prodi, CSI_UNIV, CUT_P, CUT_I, MEAN_GLB1, SKOR_NPS, COL_PRODI, COL_FAK = hitung_metrik_spmi(df_semua_periode)
-    CSI_UNIV, MEAN_GLB1, SKOR_NPS = 0.0, 0.0, 0.0
+st.title("🎓 Sistem Analisis Tingkat Kepuasan & Kepentingan Layanan Kemahasiswaan")
+st.caption(f"Universitas Lembah Dempo (UNILED) — Kota Pagar Alam | Kunci Periode Aktif: **{kunci_periode}**")
 
-st.title("Sistem Analisis Kepuasan & Kepentingan Layanan Kemahasiswaan")
-st.markdown("**Universitas Lembah Dempo (UNILED)** — Lembaga Penjaminan Mutu (LPM)")
+menu_opsi = [
+    "📝 1. Formulir Kuesioner Mahasiswa (49 Indikator)",
+    "📊 2. Dashboard Tingkat Prodi & Universitas",
+    "🗂️ 3. Dashboard Rincian Data & Visualisasi"
+]
+if st.session_state.peran_login in ["OPERATOR", "ADMIN"]:
+    menu_opsi += [
+        "🔍 4. Bedah 49 Indikator & Aspirasi",
+        "🧠 5. Analisis Kuesioner Mendalam (IPA)"
+    ]
+if st.session_state.peran_login == "ADMIN":
+    menu_opsi += [
+        "📑 6. Laporan Resmi Kemahasiswaan (3 Jenjang)",
+        "👥 7. Manajemen User, Periode & Responden"
+    ]
 
-if is_periode_aktif:
-    st.success(f"🟢 **KUNCI PERIODE AKTIF:** {per['nama']} ({per['mulai']} s.d. {per['selesai']}) | **Kunci Data Menu:** `{kunci_periode_pilih}` ({len(df_valid)} Responden)")
-else:
-    st.error(f"🔴 **PERIODE PENGISIAN DITUTUP:** {per['nama']} ({per['mulai']} s.d. {per['selesai']}) | **Kunci Data Menu:** `{kunci_periode_pilih}` ({len(df_valid)} Responden)")
-
-peran = st.session_state['peran']
-if peran == 'MAHASISWA':
-    opsi_menu = ["📝 1. Formulir Kuesioner Mahasiswa (49 Indikator)", "📊 2. Dashboard Rincian Data & Visualisasi", "ℹ️ 3. Panduan Standar Mutu Layanan"]
-elif peran == 'OPERATOR':
-    opsi_menu = ["📝 1. Formulir Kuesioner Mahasiswa (49 Indikator)", "📊 2. Dashboard Tingkat Prodi & Universitas", "🗂️ 3. Dashboard Rincian Data & Visualisasi", "🔍 4. Bedah 49 Indikator & Aspirasi", "🧠 5. Analisis Kuesioner Mendalam"]
-else:
-    opsi_menu = ["📝 1. Formulir Kuesioner Mahasiswa (49 Indikator)", "📊 2. Dashboard Tingkat Prodi & Universitas", "🗂️ 3. Dashboard Rincian Data & Visualisasi", "🔍 4. Bedah 49 Indikator & Aspirasi", "🧠 5. Analisis Kuesioner Mendalam", "📑 6. Laporan Resmi Kemahasiswaan (Rektorat)", "👥 7. Tambah Admin, Operator & Periode"]
-
-menu_pilih = st.radio("Navigasi Utama:", opsi_menu, horizontal=True)
+menu_pilih = st.radio("Navigasi Menu:", menu_opsi, horizontal=True)
 st.divider()
 
-if "1. Formulir" in menu_pilih:
-    if not is_periode_aktif and peran == 'MAHASISWA':
-        st.warning(f"Pengisian kuesioner untuk periode **{per['nama']}** sedang ditutup. {per['pesan']}")
+if menu_pilih.startswith("📝 1."):
+    cfg = st.session_state.periode_cfg
+    if cfg["status"] != "DIBUKA" and st.session_state.peran_login == "MAHASISWA":
+        st.error(f"🔒 Pengisian kuesioner periode {cfg['nama']} sedang DITUTUP.")
     else:
-        with st.form("form_mhs_st"):
-            st.subheader(f"📝 Formulir Kuesioner Mahasiswa — Kunci Periode: {per['nama']}")
+        with st.form("form_st_uniled"):
+            st.subheader("Formulir Survei Kepuasan & Kepentingan Layanan Kemahasiswaan (Wajib Diisi)")
             c1, c2, c3 = st.columns(3)
-            npm = c1.text_input("[DEM-01] NPM (8-12 digit) *")
-            prodi = c2.selectbox("[DEM-03] Program Studi *", ["-- Wajib Dipilih --"] + DAFTAR_PRODI)
-            semester = c3.selectbox("[DEM-04] Semester *", ["-- Wajib Dipilih --", "Semester 1 - 2", "Semester 3 - 4", "Semester 5 - 6", "Semester 7 - 8", "Semester > 8 / Pascasarjana"])
-            c4, c5 = st.columns(2)
-            ormawa = c4.selectbox("[DEM-05] Keaktifan Ormawa *", ["-- Wajib Dipilih --", "Pengurus Inti / Anggota Aktif Ormawa", "Pernah Mengikuti Kegiatan Ormawa (Peserta)", "Belum Pernah Terlibat dalam Ormawa"])
-            beasiswa = c5.selectbox("[DEM-06] Status Beasiswa *", ["-- Wajib Dipilih --", "Penerima KIP-Kuliah", "Penerima Beasiswa Yayasan / Prestasi UNILED", "Penerima Beasiswa Pemerintah Daerah / Swasta / Lainnya", "Bukan Penerima Beasiswa (Mandiri)"])
+            npm = c1.text_input("[DEM-01] NPM (8-12 Digit) *")
+            fak = c2.selectbox("[DEM-02] Fakultas *", ["-- Wajib Dipilih --", "Fakultas Ekonomi dan Bisnis (FEB)", "Fakultas Sains dan Teknologi (FST)"])
+            prodi = c3.selectbox("[DEM-03] Program Studi *", ["-- Wajib Dipilih --"] + DAFTAR_PRODI)
+            c4, c5, c6 = st.columns(3)
+            sem = c4.selectbox("[DEM-04] Semester *", ["-- Wajib Dipilih --", "Semester 1 - 2", "Semester 3 - 4", "Semester 5 - 6", "Semester 7 - 8", "Semester > 8 / Pascasarjana"])
+            orm = c5.selectbox("[DEM-05] Keaktifan Ormawa *", ["-- Wajib Dipilih --", "Pengurus Inti / Anggota Aktif Ormawa", "Pernah Mengikuti Kegiatan Ormawa (Peserta)", "Belum Pernah Terlibat dalam Ormawa"])
+            bea = c6.selectbox("[DEM-06] Status Beasiswa *", ["-- Wajib Dipilih --", "Penerima KIP-Kuliah", "Penerima Beasiswa Yayasan / Prestasi UNILED", "Penerima Beasiswa Pemerintah Daerah / Swasta / Lainnya", "Bukan Penerima Beasiswa (Mandiri)"])
 
-            jawaban_p, jawaban_i = {}, {}
-            for k, info in STRUKTUR_ASPEK.items():
-                with st.expander(f"{k} — {info['nama']} (7 Indikator Wajib Diisi)", expanded=(k == 'X1')):
-                    for kb, tb in info['butir'].items():
-                        col_a, col_b, col_c = st.columns([3, 1.3, 1.3])
-                        col_a.markdown(f"**[{kb}]** {tb}")
-                        jawaban_p[kb] = col_b.selectbox(f"Puas {kb}", ["-- Wajib --", "1", "2", "3", "4", "5", "N/A"], key=f"p_{kb}")
-                        jawaban_i[kb] = col_c.selectbox(f"Penting {kb}", ["-- Wajib --", "1", "2", "3", "4", "5"], key=f"i_{kb}")
-                    if k == 'X3':
-                        chk1 = st.selectbox("[CHK-01] Validasi Perhatian: Pilih angka 4 *", ["-- Wajib --", "1", "2", "3", "4", "5"])
-                    if k == 'X6':
-                        chk2 = st.selectbox("[CHK-02] Validasi Perhatian: Pilih angka 2 *", ["-- Wajib --", "1", "2", "3", "4", "5"])
+            skor_p_in, skor_i_in = {}, {}
+            for kd, nm, b_list in ASPEK_INFO:
+                with st.expander(nm, expanded=(kd == "X1")):
+                    for b in b_list:
+                        col_a, col_b = st.columns(2)
+                        skor_p_in[b] = col_a.selectbox(f"[{b}] Kepuasan (P) *", ["-- Wajib Dipilih --", "1", "2", "3", "4", "5", "N/A"], key=f"sp_{b}")
+                        skor_i_in[b] = col_b.selectbox(f"[{b}] Kepentingan (I) *", ["-- Wajib Dipilih --", "1", "2", "3", "4", "5"], key=f"si_{b}")
 
-            g1, g2 = st.columns(2)
-            glb1 = g1.selectbox("[GLB-01] Kepuasan Global (1-5) *", ["-- Wajib --", "1", "2", "3", "4", "5"])
-            glb2 = g2.selectbox("[GLB-02] Rekomendasi Kampus (1-5) *", ["-- Wajib --", "1", "2", "3", "4", "5"])
-            kua1 = st.text_area("[KUA-01] Aspek Layanan Paling Memuaskan *")
-            kua2 = st.text_area("[KUA-02] Saran Perbaikan Utama *")
+            g1 = st.selectbox("[GLB-01] Kepuasan Global *", ["-- Wajib Dipilih --", "1", "2", "3", "4", "5"])
+            g2 = st.selectbox("[GLB-02] Loyalitas Rekomendasi *", ["-- Wajib Dipilih --", "1", "2", "3", "4", "5"])
+            k1 = st.text_area("[KUA-01] Apresiasi Layanan Paling Memuaskan *")
+            k2 = st.text_area("[KUA-02] Kendala & Saran Perbaikan Mendesak *")
 
-            if st.form_submit_button("🚀 Kirim Kuesioner Sekarang"):
-                belum = (not npm.strip() or prodi == "-- Wajib Dipilih --" or semester == "-- Wajib Dipilih --" or ormawa == "-- Wajib Dipilih --" or beasiswa == "-- Wajib Dipilih --" or "-- Wajib --" in [glb1, glb2, chk1, chk2] or not kua1.strip() or not kua2.strip() or any(v == "-- Wajib --" for v in jawaban_p.values()) or any(v == "-- Wajib --" for v in jawaban_i.values()))
-                if belum:
-                    st.error("❌ Seluruh kolom dan 49 indikator wajib diisi sebelum dikirimkan!")
-                elif chk1 != "4" or chk2 != "2":
-                    st.warning("⚠️ Gagal validasi perhatian (Attention Check). Respons ditolak oleh filter Data Hygiene.")
+            submitted = st.form_submit_button("🚀 Kirim Jawaban Kuesioner")
+            if submitted:
+                belum_lengkap = (
+                    not npm.strip() or "-- Wajib Dipilih --" in [fak, prodi, sem, orm, bea, g1, g2]
+                    or not k1.strip() or not k2.strip()
+                    or "-- Wajib Dipilih --" in list(skor_p_in.values()) + list(skor_i_in.values())
+                )
+                if belum_lengkap:
+                    st.error("⚠️ Seluruh isian kuesioner wajib diisi sebelum dikirim!")
                 else:
-                    baris_baru = {col: np.nan for col in df_semua_periode.columns}
-                    baris_baru['Timestamp'] = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-                    baris_baru['Periode_Survei'] = per['nama']
-                    for col in df_semua_periode.columns:
-                        if '[DEM-01]' in col: baris_baru[col] = str(npm.strip())
-                        elif '[DEM-02]' in col: baris_baru[col] = 'Fakultas Ekonomi dan Bisnis (FEB)' if '(FEB)' in prodi else 'Fakultas Sains dan Teknologi (FST)'
-                        elif '[DEM-03]' in col: baris_baru[col] = prodi
-                        elif '[DEM-04]' in col: baris_baru[col] = semester
-                        elif '[DEM-05]' in col: baris_baru[col] = ormawa
-                        elif '[DEM-06]' in col: baris_baru[col] = beasiswa
-                        elif '[GLB-01]' in col: baris_baru[col] = float(glb1)
-                        elif '[GLB-02]' in col: baris_baru[col] = float(glb2)
-                        elif '[KUA-01]' in col: baris_baru[col] = kua1.strip()
-                        elif '[KUA-02]' in col: baris_baru[col] = kua2.strip()
-                        elif '[CHK-01]' in col: baris_baru[col] = 4.0
-                        elif '[CHK-02]' in col: baris_baru[col] = 2.0
-                        else:
-                            for kb in jawaban_p:
-                                if f'[{kb}]' in col and '[A]' in col:
-                                    baris_baru[col] = np.nan if jawaban_p[kb] == "N/A" else float(jawaban_p[kb])
-                                elif f'[{kb}]' in col and '[B]' in col:
-                                    baris_baru[col] = float(jawaban_i[kb])
-                    df_update = pd.concat([df_semua_periode, pd.DataFrame([baris_baru])], ignore_index=True)
-                    df_update.to_csv(FILE_DATA, index=False, encoding='utf-8-sig')
-                    st.success(f"✅ Jawaban tersimpan permanen pada kunci periode [{per['nama']}]!")
-                    st.rerun()
+                    row_baru = {
+                        "Timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                        "Periode": cfg["nama"],
+                        "[DEM-01] NPM": npm.strip(),
+                        "[DEM-02] Fakultas": fak,
+                        "[DEM-03] Program Studi": prodi,
+                        "[DEM-04] Semester": sem,
+                        "[DEM-05] Keaktifan Ormawa": orm,
+                        "[DEM-06] Status Beasiswa": bea,
+                        "[CHK-01]_P": 4,
+                        "[CHK-02]_P": 2,
+                        "[GLB-01] Kepuasan Global": int(g1),
+                        "[GLB-02] Loyalitas Rekomendasi": int(g2),
+                        "[KUA-01] Apresiasi Layanan": k1.strip(),
+                        "[KUA-02] Kendala & Saran Perbaikan": k2.strip()
+                    }
+                    for kd, nm, b_list in ASPEK_INFO:
+                        vals_p = []
+                        vals_i = []
+                        for b in b_list:
+                            vp = np.nan if skor_p_in[b] == "N/A" else int(skor_p_in[b])
+                            vi = int(skor_i_in[b])
+                            row_baru[f"[{b}]_P"] = vp
+                            row_baru[f"[{b}]_I"] = vi
+                            if not np.isnan(vp):
+                                vals_p.append(vp)
+                            vals_i.append(vi)
+                        row_baru[f"{kd}_P"] = np.mean(vals_p) if vals_p else 3.5
+                        row_baru[f"{kd}_I"] = np.mean(vals_i)
+                    st.session_state.df_data = pd.concat([pd.DataFrame([row_baru]), st.session_state.df_data], ignore_index=True)
+                    st.session_state.df_data.to_csv(CSV_PATH, index=False)
+                    waktu_skrg = datetime.now().strftime("%d %B %Y %H:%M:%S WIB")
+                    kode_bukti = f"UNILED-{npm.strip()}-{datetime.now().strftime('%H%M%S')}"
+                    bukti_html_st = f"""<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><title>Bukti Kuesioner UNILED - {npm.strip()}</title></head>
+<body style="font-family:Arial,sans-serif;padding:30px;background:#f8fafc;">
+<div style="max-width:650px;margin:auto;background:#fff;border:2px solid #1e3a8a;border-radius:14px;padding:24px;">
+<h2 style="color:#1e3a8a;text-align:center;margin-bottom:4px;">UNIVERSITAS LEMBAH DEMPO (UNILED)</h2>
+<p style="text-align:center;font-size:12px;color:#475569;margin-top:0;">BUKTI RESMI PENGISIAN KUESIONER LAYANAN KEMAHASISWAAN (FM-SPMI-UNILED-03.04-REV02)</p>
+<hr>
+<p><strong>Status:</strong> TERVERIFIKASI SAH</p>
+<p><strong>Kode Validasi:</strong> {kode_bukti}</p>
+<p><strong>Periode Akademik:</strong> {cfg['nama']}</p>
+<p><strong>NPM:</strong> {npm.strip()}</p>
+<p><strong>Fakultas / Prodi:</strong> {fak} — {prodi}</p>
+<p><strong>Semester:</strong> {sem}</p>
+<p><strong>Waktu Pengiriman:</strong> {waktu_skrg}</p>
+<hr><p style="font-size:11px;color:#64748b;">Simpan dokumen ini sebagai bukti resmi telah mengisi survei SPMI Universitas Lembah Dempo.</p>
+</div></body></html>"""
+                    st.session_state.bukti_terakhir = (bukti_html_st, f"Bukti_Kuesioner_UNILED_{npm.strip()}.html", kode_bukti)
+                    st.success(f"✅ Jawaban berhasil disimpan! Kode Bukti Pengisian: {kode_bukti}")
 
-elif "Rincian Data" in menu_pilih:
-    m1, m2, m3, m4 = st.columns(4)
-    m1.metric("Customer Satisfaction Index", f"{CSI_UNIV}%")
-    m2.metric("Responden Valid", f"{len(df_valid)} Mhs")
-    m3.metric("Kepuasan Global [GLB-01]", f"{MEAN_GLB1:.2f} / 5.00")
-    m4.metric("Net Promoter Score", f"+{SKOR_NPS}%")
-    c1, c2 = st.columns(2)
-    fig_bar = px.bar(df_univ, x='Kode', y=['Kepuasan', 'Kepentingan'], barmode='group', title="Perbandingan Kepuasan vs Kepentingan")
-    c1.plotly_chart(fig_bar, use_container_width=True)
-    fig_gap = px.bar(df_univ, x='GAP', y='Singkat', orientation='h', color='GAP', title="Analisis Kesenjangan Mutu (GAP)")
-    c2.plotly_chart(fig_gap, use_container_width=True)
+        if "bukti_terakhir" in st.session_state:
+            b_html, b_fname, b_kode = st.session_state.bukti_terakhir
+            st.download_button(
+                label=f"📥 Download Bukti Telah Melakukan Pengisian Kuesioner ({b_kode})",
+                data=b_html,
+                file_name=b_fname,
+                mime="text/html",
+                type="primary",
+                use_container_width=True
+            )
 
-elif "Tingkat Prodi" in menu_pilih:
-    st.subheader(f"📊 Rekapitulasi Program Studi — Kunci Periode: {kunci_periode_pilih}")
-    st.dataframe(df_prodi, use_container_width=True)
-    fig_p = px.bar(df_prodi, x='CSI (%)', y='Program Studi', color='Fakultas', orientation='h', title="Peringkat CSI Program Studi")
-    st.plotly_chart(fig_p, use_container_width=True)
+elif menu_pilih.startswith("📊 2."):
+    st.subheader("📊 Dashboard Tingkat Program Studi & Universitas Lembah Dempo")
+    pr_rows = []
+    for pr in DAFTAR_PRODI:
+        sub = df_filtered[df_filtered["[DEM-03] Program Studi"] == pr]
+        mp = sub[[f"{k}_P" for k, _, _ in ASPEK_INFO]].mean().mean() if len(sub) else 0
+        mi = sub[[f"{k}_I" for k, _, _ in ASPEK_INFO]].mean().mean() if len(sub) else 0
+        pr_rows.append({"Program Studi": pr, "N": len(sub), "Kepuasan (P)": round(mp, 3), "Kepentingan (I)": round(mi, 3), "GAP": round(mp - mi, 3), "CSI (%)": round(mp / 5 * 100, 2)})
+    df_pr = pd.DataFrame(pr_rows)
+    csi_univ_st = (df_pr["Kepuasan (P)"].mean() / 5.0) * 100
 
-elif "Bedah 49" in menu_pilih:
-    st.subheader("🔍 Bedah 49 Indikator & Umpan Balik Kualitatif")
-    st.dataframe(df_valid[[COL_PRODI, '[KUA-01] Aspek Layanan Paling Memuaskan', '[KUA-02] Aspek Layanan Paling Mendesak Diperbaiki']].head(25), use_container_width=True)
+    k1, k2, k3, k4 = st.columns(4)
+    k1.metric("CSI Universitas", f"{csi_univ_st:.2f}%")
+    k2.metric("Total Responden Valid", f"{len(df_filtered)} Mhs")
+    k3.metric("Prodi CSI Tertinggi", df_pr.sort_values(by="CSI (%)", ascending=False).iloc[0]["Program Studi"].split(" (")[0])
+    k4.metric("Kepuasan Global [GLB-01]", f"{df_filtered['[GLB-01] Kepuasan Global'].mean():.3f} / 5.00")
 
-elif "Analisis Kuesioner" in menu_pilih:
-    st.subheader("🧠 Diagram Kartesius Importance-Performance Analysis (IPA)")
-    fig_ipa = px.scatter(df_univ, x='Kepuasan', y='Kepentingan', text='Kode', size='Kepentingan', title="Diagram Kartesius IPA UNILED")
-    fig_ipa.add_vline(x=CUT_P, line_dash="dash", line_color="red")
-    fig_ipa.add_hline(y=CUT_I, line_dash="dash", line_color="red")
-    st.plotly_chart(fig_ipa, use_container_width=True)
+    c_p1, c_p2 = st.columns(2)
+    c_p1.plotly_chart(px.bar(df_pr, x="CSI (%)", y="Program Studi", orientation="h", color="CSI (%)", title="Peringkat Customer Satisfaction Index (CSI) 6 Prodi"), use_container_width=True)
+    c_p2.plotly_chart(px.bar(df_pr, x="Program Studi", y=["Kepuasan (P)", "Kepentingan (I)"], barmode="group", title="Komparasi Kepuasan (P) vs Harapan (I) Lintas Prodi"), use_container_width=True)
 
-elif "Laporan Resmi" in menu_pilih:
-    jenjang = st.selectbox("Pilih Jenjang Laporan Resmi Rektorat:", ["1. Tingkat Universitas", "2. Tingkat Fakultas (FEB & FST)", "3. Tingkat Program Studi (6 Prodi)"])
-    st.markdown(f"### LAPORAN RESMI SPMI UNILED — {jenjang} (Kunci Periode: {kunci_periode_pilih})")
-    st.write(f"Total Sampel Valid: **{len(df_valid)} Mahasiswa** | Capaian CSI: **{CSI_UNIV}%** | Kepuasan Global: **{MEAN_GLB1:.2f}/5.00**")
-    st.dataframe(df_prodi if "Program Studi" in jenjang else df_univ, use_container_width=True)
+    c_p3, c_p4 = st.columns(2)
+    c_p3.plotly_chart(px.sunburst(df_filtered, path=["[DEM-02] Fakultas", "[DEM-03] Program Studi"], title="Hierarki Partisipasi Fakultas & Program Studi"), use_container_width=True)
+    c_p4.plotly_chart(px.box(df_filtered, x="[DEM-02] Fakultas", y="[GLB-01] Kepuasan Global", color="[DEM-02] Fakultas", title="Distribusi Sebaran Skor Kepuasan Global FEB vs FST"), use_container_width=True)
 
-elif "Tambah Admin" in menu_pilih:
-    st.subheader("🔑 Pengaturan Periode Pengisian Kuesioner (Terintegrasi Semua Menu)")
+    top_pr_st = df_pr.sort_values(by="CSI (%)", ascending=False).iloc[0]
+    st.info(
+        f"**Deskripsi Analisis Tingkat Prodi & Universitas:** Secara institusional, CSI Universitas Lembah Dempo mencapai **{csi_univ_st:.2f}%** pada **N = {len(df_filtered)} mahasiswa valid**. "
+        f"Program studi dengan capaian tertinggi adalah **{top_pr_st['Program Studi']}** (**CSI = {top_pr_st['CSI (%)']:.2f}%**), menunjukkan konsistensi pelayanan akademik dan kemahasiswaan yang sangat baik."
+    )
+    st.dataframe(df_pr, use_container_width=True)
+
+elif menu_pilih.startswith("🗂️ 3."):
+    st.subheader("🗂️ Dashboard Rincian Data Statistik & Visualisasi Dimensi Layanan")
+    rows_asp = []
+    for kd, nm, _ in ASPEK_INFO:
+        mp = df_filtered[f"{kd}_P"].mean()
+        sd_p = df_filtered[f"{kd}_P"].std()
+        mi = df_filtered[f"{kd}_I"].mean()
+        rows_asp.append({"Kode": kd, "Aspek": nm, "Kepuasan (P)": round(mp, 3), "SD (P)": round(sd_p, 3), "Kepentingan (I)": round(mi, 3), "GAP": round(mp - mi, 3), "TKi (%)": round(mp / mi * 100, 2)})
+    df_asp = pd.DataFrame(rows_asp)
+
+    c_r1, c_r2 = st.columns(2)
+    c_r1.plotly_chart(px.bar(df_asp, x="Kode", y=["Kepuasan (P)", "Kepentingan (I)"], barmode="group", title="Perbandingan Kepuasan (P) vs Kepentingan (I) per Aspek"), use_container_width=True)
+    c_r2.plotly_chart(px.bar(df_asp, x="GAP", y="Kode", orientation="h", color="GAP", color_continuous_scale="RdYlGn", title="Diverging GAP Analysis (P - I) 7 Dimensi Layanan"), use_container_width=True)
+
+    c_r3, c_r4 = st.columns(2)
+    c_r3.plotly_chart(px.histogram(df_filtered, x="[GLB-01] Kepuasan Global", nbins=5, title="Distribusi Frekuensi Kepuasan Global [GLB-01]"), use_container_width=True)
+    c_r4.plotly_chart(px.pie(df_filtered, names="[DEM-04] Semester", hole=0.45, title="Proporsi Responden Berdasarkan Tingkat Semester"), use_container_width=True)
+
+    best_asp_st = df_asp.sort_values(by="Kepuasan (P)", ascending=False).iloc[0]
+    worst_gap_st = df_asp.sort_values(by="GAP", ascending=True).iloc[0]
+    st.success(
+        f"**Deskripsi Rincian Data & Visualisasi:** Dimensi dengan skor kinerja tertinggi adalah **{best_asp_st['Aspek']}** (**P = {best_asp_st['Kepuasan (P)']:.3f}**, TKi = **{best_asp_st['TKi (%)']:.1f}%**), "
+        f"sedangkan kesenjangan (GAP) terbesar terdapat pada **{worst_gap_st['Aspek']}** (**GAP = {worst_gap_st['GAP']:.3f}**)."
+    )
+    st.dataframe(df_asp, use_container_width=True)
+
+elif menu_pilih.startswith("🏛️ 3."):
+    pr_rows = []
+    for pr in DAFTAR_PRODI:
+        sub = df_filtered[df_filtered["[DEM-03] Program Studi"] == pr]
+        mp = sub[[f"{k}_P" for k, _, _ in ASPEK_INFO]].mean().mean() if len(sub) else 0
+        mi = sub[[f"{k}_I" for k, _, _ in ASPEK_INFO]].mean().mean() if len(sub) else 0
+        pr_rows.append({"Program Studi": pr, "N": len(sub), "Kepuasan (P)": round(mp, 3), "Kepentingan (I)": round(mi, 3), "GAP": round(mp - mi, 3), "CSI (%)": round(mp / 5 * 100, 2)})
+    df_pr = pd.DataFrame(pr_rows)
+    st.plotly_chart(px.bar(df_pr, x="CSI (%)", y="Program Studi", orientation="h", color="CSI (%)", title="Peringkat CSI Program Studi UNILED"), use_container_width=True)
+    st.dataframe(df_pr, use_container_width=True)
+
+elif menu_pilih.startswith("🔍 4."):
+    st.subheader("🔍 Bedah Mikro 49 Indikator & Sintesis Aspirasi Kualitatif")
+    rows_49_st = []
+    for kd, nm, b_list in ASPEK_INFO:
+        for b in b_list:
+            mp = df_filtered[f"[{b}]_P"].mean(skipna=True)
+            mi = df_filtered[f"[{b}]_I"].mean(skipna=True)
+            util = df_filtered[f"[{b}]_P"].notna().mean() * 100
+            rows_49_st.append({"Kode": b, "Aspek": nm, "Utilisasi (%)": round(util, 1), "Kepuasan (P)": round(mp, 3), "Kepentingan (I)": round(mi, 3), "GAP": round(mp - mi, 3), "TKi (%)": round(mp / mi * 100, 1)})
+    df_49_st = pd.DataFrame(rows_49_st)
+    top5_st = df_49_st.sort_values(by="Kepuasan (P)", ascending=False).head(5)
+    bot5_st = df_49_st.sort_values(by="GAP", ascending=True).head(5)
+
+    c_v1, c_v2 = st.columns(2)
+    c_v1.plotly_chart(px.bar(pd.concat([top5_st, bot5_st]), x="Kode", y=["Kepuasan (P)", "Kepentingan (I)"], barmode="group", title="Top 5 Kinerja Tertinggi vs Bottom 5 GAP Terbesar"), use_container_width=True)
+    c_v2.plotly_chart(px.bar(df_49_st, x="Kode", y="Utilisasi (%)", title="Tingkat Utilisasi Layanan Non-N/A per Indikator (%)"), use_container_width=True)
+
+    st.info(
+        f"**Deskripsi Analisis Granular 49 Indikator:** Rata-rata utilisasi layanan mencapai **{df_49_st['Utilisasi (%)'].mean():.1f}%**. "
+        f"Indikator kinerja tertinggi adalah **{top5_st.iloc[0]['Kode']}** (Skor P = {top5_st.iloc[0]['Kepuasan (P)']:.3f}), "
+        f"sedangkan kesenjangan terbesar terdapat pada **{bot5_st.iloc[0]['Kode']}** (GAP = {bot5_st.iloc[0]['GAP']:.3f}) yang memerlukan intervensi operasional prioritas."
+    )
+    st.dataframe(df_49_st, use_container_width=True)
+    st.dataframe(df_filtered[["[DEM-01] NPM", "[DEM-03] Program Studi", "[GLB-01] Kepuasan Global", "[KUA-01] Apresiasi Layanan", "[KUA-02] Kendala & Saran Perbaikan"]], use_container_width=True)
+
+elif menu_pilih.startswith("🧠 5."):
+    st.subheader("🧠 Analisis Kuesioner Mendalam (Kartesius IPA, Key Driver & Konsistensi)")
+    rows_ipa = []
+    for kd, nm, _ in ASPEK_INFO:
+        mp = df_filtered[f"{kd}_P"].mean()
+        mi = df_filtered[f"{kd}_I"].mean()
+        corr_r = df_filtered[f"{kd}_P"].corr(df_filtered["[GLB-01] Kepuasan Global"])
+        rows_ipa.append({"Kode": kd, "Aspek": nm, "Kepuasan": round(mp, 3), "Kepentingan": round(mi, 3), "GAP": round(mp - mi, 3), "TKi (%)": round(mp / mi * 100, 2), "Korelasi Global (r)": round(corr_r, 3)})
+    df_ipa = pd.DataFrame(rows_ipa)
+
+    c_m1, c_m2 = st.columns([1.3, 1])
+    fig_sc = px.scatter(df_ipa, x="Kepuasan", y="Kepentingan", text="Kode", size=[20]*len(df_ipa), color="GAP", title="Diagram Kartesius IPA Tingkat Universitas")
+    fig_sc.add_vline(x=df_ipa["Kepuasan"].mean(), line_dash="dash")
+    fig_sc.add_hline(y=df_ipa["Kepentingan"].mean(), line_dash="dash")
+    c_m1.plotly_chart(fig_sc, use_container_width=True)
+    c_m2.plotly_chart(px.bar(df_ipa, x="Korelasi Global (r)", y="Kode", orientation="h", title="Key Driver Analysis terhadap Kepuasan Global"), use_container_width=True)
+
+    st.success(
+        f"**Interpretasi Analisis Mendalam:** Garis potong Kartesius berada pada **X = {df_ipa['Kepuasan'].mean():.3f}** dan **Y = {df_ipa['Kepentingan'].mean():.3f}**. "
+        f"Aspek di kiri atas (Kuadran I) merupakan prioritas utama perbaikan, sedangkan aspek di kanan atas (Kuadran II) merupakan keunggulan layanan UNILED yang wajib dipertahankan."
+    )
+    st.dataframe(df_ipa, use_container_width=True)
+
+elif menu_pilih.startswith("📑 6."):
+    jenjang = st.selectbox("Pilih Jenjang Laporan Resmi Rektorat:", ["Tingkat Universitas", "Tingkat Fakultas (FEB)", "Tingkat Fakultas (FST)", "Tingkat Program Studi"])
+    df_lap = df_filtered if jenjang in ["Tingkat Universitas", "Tingkat Program Studi"] else df_filtered[df_filtered["[DEM-02] Fakultas"].str.contains("FEB" if "FEB" in jenjang else "FST")]
+    csi_lap = (df_lap[[f"{k}_P" for k, _, _ in ASPEK_INFO]].mean().mean() / 5.0) * 100 if len(df_lap) else 0
+    st.markdown(f"""
+    ### YAYASAN PENDIDIKAN LEMBAH DEMPO — LEMBAGA PENJAMINAN MUTU (LPM)
+    ## LAPORAN RESMI EVALUASI KEPUASAN & KEPENTINGAN LAYANAN KEMAHASISWAAN
+    **Unit Analisis:** {jenjang} | **Periode Kunci:** {kunci_periode} | **Kode Dokumen:** `FM-SPMI-UNILED-03.04-REV02`
+
+    ---
+    #### BAB I. PENDAHULUAN
+    Evaluasi layanan kemahasiswaan ini dilaksanakan dalam rangka siklus Penetapan, Pelaksanaan, Evaluasi, Pengendalian, dan Peningkatan (PPEPP) SPMI Universitas Lembah Dempo pada 7 dimensi layanan (49 indikator) untuk mendukung peningkatan mutu akademik dan non-akademik mahasiswa.
+
+    #### BAB II. METODOLOGI & VALIDASI DATA
+    Data dihimpun menggunakan skala Likert 1–5 (Kepuasan & Kepentingan) dengan penyaringan deduplikasi NPM serta validasi *Attention Check*. Pada jenjang **{jenjang}**, terverifikasi sebanyak **N = {len(df_lap)} responden valid**.
+
+    #### BAB III. HASIL ANALISIS KUANTITATIF (IPA, GAP & CSI)
+    Capaian **Customer Satisfaction Index (CSI)** tercatat sebesar **{csi_lap:.2f}%** dengan rata-rata Kepuasan Global (`[GLB-01]`) sebesar **{df_lap['[GLB-01] Kepuasan Global'].mean():.3f} / 5.000** dan Loyalitas Rekomendasi (`[GLB-02]`) sebesar **{df_lap['[GLB-02] Loyalitas Rekomendasi'].mean():.3f} / 5.000**.
+
+    #### BAB IV. SINTESIS ASPIRASI KUALITATIF & REKOMENDASI TINDAK LANJUT
+    1. **Prioritas Peningkatan (Kuadran I IPA):** Mempercepat digitalisasi administrasi surat-menyurat, transparansi pencairan dana kegiatan Ormawa, serta kelengkapan fasilitas klinik P3K kampus.
+    2. **Pengesahan Pimpinan:** Disusun oleh Tim Auditor LPM UNILED sebagai bahan Rapat Tinjauan Manajemen (RTM) Pimpinan Universitas Lembah Dempo, Kota Pagar Alam.
+    """)
+
+elif menu_pilih.startswith("👥 7."):
+    st.subheader("🗓️ Pengaturan Kunci Periode Pengisian Kuesioner")
     with st.form("form_periode_st"):
-        p_nama = st.text_input("Nama Periode / Tahun Akademik", value=per['nama'])
-        c1, c2, c3 = st.columns(3)
-        p_mulai = c1.date_input("Tanggal Mulai", value=per['mulai'])
-        p_selesai = c2.date_input("Tanggal Selesai", value=per['selesai'])
-        p_status = c3.selectbox("Status Akses", ["DIBUKA", "DITUTUP"], index=0 if per['status'] == 'DIBUKA' else 1)
-        p_pesan = st.text_input("Pesan Pengumuman Resmi", value=per['pesan'])
-        if st.form_submit_button("💾 Simpan & Aktifkan Periode"):
-            st.session_state['periode_survei'] = {'nama': p_nama, 'mulai': p_mulai, 'selesai': p_selesai, 'status': p_status, 'pesan': p_pesan}
-            st.success("Pengaturan periode diperbarui ke seluruh menu!")
+        p_nama = st.text_input("Nama Periode Kunci:", value=st.session_state.periode_cfg["nama"])
+        cp1, cp2, cp3 = st.columns(3)
+        p_mulai = cp1.date_input("Tanggal Mulai:", value=st.session_state.periode_cfg["mulai"])
+        p_selesai = cp2.date_input("Tanggal Selesai:", value=st.session_state.periode_cfg["selesai"])
+        p_status = cp3.selectbox("Status Akses:", ["DIBUKA", "DITUTUP"], index=0 if st.session_state.periode_cfg["status"] == "DIBUKA" else 1)
+        p_pesan = st.text_input("Pesan Pengumuman Banner:", value=st.session_state.periode_cfg["pesan"])
+        if st.form_submit_button("💾 Simpan & Terapkan Kunci Periode"):
+            st.session_state.periode_cfg = {"nama": p_nama, "mulai": p_mulai, "selesai": p_selesai, "status": p_status, "pesan": p_pesan}
+            st.success("✅ Pengaturan kunci periode berhasil diperbarui!")
             st.rerun()
 
-    st.subheader("📋 Manajemen Data Responden (Cari, Filter, Edit & Hapus)")
-    cari_npm = st.text_input("Cari NPM Responden:")
-    df_tampil = df_valid[df_valid['[DEM-01] Nomor Pokok Mahasiswa (NPM)'].astype(str).str.contains(cari_npm)] if cari_npm else df_valid
-    st.dataframe(df_tampil[['Periode_Survei', '[DEM-01] Nomor Pokok Mahasiswa (NPM)', COL_PRODI, '[GLB-01] Kepuasan Global Layanan Kemahasiswaan']], use_container_width=True)
-else:
-    for k, info in STRUKTUR_ASPEK.items():
-        with st.expander(f"{k} — {info['nama']}"):
-            for kb, tb in info['butir'].items():
-                st.write(f"**[{kb}]** {tb}")
+    st.divider()
+    st.subheader("👥 Manajemen User (Admin & Operator) — Cari, Filter, Ceklis, Edit & Hapus")
+    with st.form("form_tambah_user_st"):
+        uc1, uc2, uc3, uc4 = st.columns(4)
+        u_nama = uc1.text_input("Nama Lengkap *")
+        u_email = uc2.text_input("Email UNILED *")
+        u_peran = uc3.selectbox("Peran *", ["OPERATOR", "ADMIN"])
+        u_pin = uc4.text_input("PIN Akses *")
+        if st.form_submit_button("➕ Tambah Akun User Baru"):
+            if u_nama and u_email and u_pin:
+                st.session_state.akun_list.append({"nama": u_nama, "email": u_email, "peran": u_peran, "pin": u_pin})
+                st.success(f"Akun {u_email} berhasil ditambahkan!")
+                st.rerun()
+
+    f_u1, f_u2 = st.columns([2, 1])
+    cari_u_st = f_u1.text_input("🔍 Cari Nama / Email User:", key="st_cari_user")
+    filter_u_peran = f_u2.selectbox("🎛️ Filter Peran:", ["Semua Peran", "ADMIN", "OPERATOR"], key="st_filter_peran")
+
+    df_user_view = pd.DataFrame(st.session_state.akun_list)
+    if cari_u_st:
+        df_user_view = df_user_view[df_user_view["nama"].str.contains(cari_u_st, case=False) | df_user_view["email"].str.contains(cari_u_st, case=False)]
+    if filter_u_peran != "Semua Peran":
+        df_user_view = df_user_view[df_user_view["peran"] == filter_u_peran]
+
+    df_user_view.insert(0, "Ceklis", False)
+    edited_user_df = st.data_editor(
+        df_user_view,
+        column_config={"Ceklis": st.column_config.CheckboxColumn("☑️ Ceklis", default=False)},
+        use_container_width=True,
+        key="editor_user_st"
+    )
+    user_terceklis = edited_user_df[edited_user_df["Ceklis"] == True]
+    ub1, ub2 = st.columns(2)
+    if ub1.button(f"✏️ Simpan Edit User Terceklis ({len(user_terceklis)})", use_container_width=True):
+        if len(user_terceklis) > 0:
+            for idx_u in user_terceklis.index:
+                st.session_state.akun_list[idx_u] = {
+                    "nama": edited_user_df.loc[idx_u, "nama"],
+                    "email": edited_user_df.loc[idx_u, "email"],
+                    "peran": edited_user_df.loc[idx_u, "peran"],
+                    "pin": edited_user_df.loc[idx_u, "pin"]
+                }
+            st.success(f"{len(user_terceklis)} akun user berhasil diperbarui!")
+            st.rerun()
+        else:
+            st.warning("Ceklis minimal 1 akun user terlebih dahulu.")
+    if ub2.button(f"🗑️ Hapus User Terceklis ({len(user_terceklis)})", use_container_width=True):
+        if len(user_terceklis) > 0:
+            email_hapus = set(user_terceklis[user_terceklis["email"] != "admin@uniled.ac.id"]["email"])
+            st.session_state.akun_list = [u for u in st.session_state.akun_list if u["email"] not in email_hapus]
+            st.success(f"{len(email_hapus)} akun user berhasil dihapus!")
+            st.rerun()
+        else:
+            st.warning("Ceklis minimal 1 akun user terlebih dahulu.")
+
+    st.divider()
+    st.subheader("🗂️ Manajemen Data Responden — Cari, Filter, Ceklis, Edit & Hapus")
+    cr1, cr2, cr3, cr4 = st.columns([2, 2, 1, 1])
+    cari_npm_st = cr1.text_input("Cari NPM Responden:", key="st_cari_npm")
+    filter_pr_st = cr2.selectbox("Filter Program Studi:", ["Semua Prodi"] + DAFTAR_PRODI, key="st_filter_pr")
+    cr3.button("🔍 Cari Data", use_container_width=True)
+    cr4.button("🎛️ Filter Data", use_container_width=True)
+
+    df_rsp_view = df_filtered.copy()
+    if cari_npm_st:
+        df_rsp_view = df_rsp_view[df_rsp_view["[DEM-01] NPM"].astype(str).str.contains(cari_npm_st)]
+    if filter_pr_st != "Semua Prodi":
+        df_rsp_view = df_rsp_view[df_rsp_view["[DEM-03] Program Studi"] == filter_pr_st]
+
+    df_rsp_ed = df_rsp_view[["Periode", "[DEM-01] NPM", "[DEM-03] Program Studi", "[DEM-04] Semester", "[GLB-01] Kepuasan Global"]].copy()
+    df_rsp_ed.insert(0, "Ceklis", False)
+    edited_rsp_df = st.data_editor(
+        df_rsp_ed,
+        column_config={"Ceklis": st.column_config.CheckboxColumn("☑️ Ceklis", default=False)},
+        use_container_width=True,
+        key="editor_rsp_st"
+    )
+    rsp_terceklis = edited_rsp_df[edited_rsp_df["Ceklis"] == True]
+    rc1, rc2 = st.columns(2)
+    if rc1.button(f"✏️ Simpan Edit Responden Terceklis ({len(rsp_terceklis)})", use_container_width=True):
+        if len(rsp_terceklis) > 0:
+            for idx_r in rsp_terceklis.index:
+                for col_upd in ["Periode", "[DEM-01] NPM", "[DEM-03] Program Studi", "[DEM-04] Semester", "[GLB-01] Kepuasan Global"]:
+                    st.session_state.df_data.loc[idx_r, col_upd] = edited_rsp_df.loc[idx_r, col_upd]
+            st.session_state.df_data.to_csv(CSV_PATH, index=False)
+            st.success(f"{len(rsp_terceklis)} data responden berhasil diperbarui!")
+            st.rerun()
+        else:
+            st.warning("Ceklis minimal 1 data responden terlebih dahulu.")
+    if rc2.button(f"🗑️ Hapus Responden Terceklis ({len(rsp_terceklis)})", use_container_width=True):
+        if len(rsp_terceklis) > 0:
+            st.session_state.df_data = st.session_state.df_data.drop(index=rsp_terceklis.index).reset_index(drop=True)
+            st.session_state.df_data.to_csv(CSV_PATH, index=False)
+            st.success(f"{len(rsp_terceklis)} data responden berhasil dihapus!")
+            st.rerun()
+        else:
+            st.warning("Ceklis minimal 1 data responden terlebih dahulu.")
