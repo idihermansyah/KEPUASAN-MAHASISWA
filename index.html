@@ -894,17 +894,17 @@
         </div>
         <div class="table-responsive">
           <table id="tabel_akun_pengelola"></table>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+          <div>
+            <h3 style="margin:0;color:#1e3a8a;">🛡️ Log Audit Keamanan Sistem &amp; Ketahanan Akses (Security &amp; Resilience Log)</h3>
+            <p style="margin:4px 0 0 0;font-size:12.5px;color:#475569;">Mencatat aktivitas login peran, percobaan gagal (anti-brute force), validasi anti-duplikat NPM, dan sinkronisasi antrean jaringan.</p>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <button type="button" onclick="bersihkanDataKuesionerProduksi()" style="background:#dc2626;color:#ffffff;border:none;padding:9px 14px;border-radius:9px;font-weight:800;font-size:12px;cursor:pointer;">🧹 Bersihkan Seluruh Hasil Kuesioner (Reset Siap Produksi)</button>
+            <span class="badge badge-good">Proteksi Sesi Idle 15 Menit &amp; Anti-Duplikat NPM Aktif</span>
+          </div>
         </div>
-      </div>
-    </div>
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
-        <div>
-          <h3 style="margin:0;color:#1e3a8a;">🛡️ Log Audit Keamanan Sistem &amp; Ketahanan Akses (Security &amp; Resilience Log)</h3>
-          <p style="margin:4px 0 0 0;font-size:12.5px;color:#475569;">Mencatat aktivitas login peran, percobaan gagal (anti-brute force), validasi anti-duplikat NPM, dan sinkronisasi antrean jaringan.</p>
-        </div>
-        <span class="badge badge-good">Proteksi Sesi Idle 15 Menit &amp; Anti-Duplikat NPM Aktif</span>
-      </div>
+        <div id="notif_reset_data" style="font-size:12.5px;font-weight:700;color:#059669;margin-bottom:8px;"></div>
       <div class="table-responsive">
         <table id="tabel_audit_keamanan"></table>
       </div>
@@ -936,6 +936,38 @@ let TIMER_IDLE_SESI = null;
 let DATA_BUKTI_TERAKHIR = null;
 const STORAGE_KEY_OFFLINE_QUEUE = 'UNILED_SPMI_OFFLINE_QUEUE_V1';
 const STORAGE_KEY_DRAFT_FORM = 'UNILED_SPMI_FORM_DRAFT_V1';
+const STORAGE_KEY_PROD_RECORDS = 'UNILED_SPMI_PROD_RECORDS_V1';
+
+try {
+  const savedProd = JSON.parse(localStorage.getItem(STORAGE_KEY_PROD_RECORDS) || 'null');
+  if (Array.isArray(savedProd)) {
+    DATA_RESPONDEN = savedProd;
+  }
+} catch (e) {}
+
+function simpanDataRespondenProduksi() {
+  try {
+    localStorage.setItem(STORAGE_KEY_PROD_RECORDS, JSON.stringify(DATA_RESPONDEN));
+  } catch (e) {}
+}
+
+function bersihkanDataKuesionerProduksi() {
+  DATA_RESPONDEN = [];
+  DATA_BUKTI_TERAKHIR = null;
+  localStorage.setItem(STORAGE_KEY_PROD_RECORDS, JSON.stringify([]));
+  localStorage.removeItem(STORAGE_KEY_OFFLINE_QUEUE);
+  localStorage.removeItem(STORAGE_KEY_DRAFT_FORM);
+  const btnBukti = document.getElementById('btnCetakBuktiMhs');
+  if (btnBukti) btnBukti.style.display = 'none';
+  const notifReset = document.getElementById('notif_reset_data');
+  if (notifReset) {
+    notifReset.innerText = '✅ Seluruh data simulasi/uji coba telah dibersihkan (0 Responden). Sistem siap menerima pengisian riil mahasiswa UNILED!';
+  }
+  catatLogKeamanan('Administrator', 'Membersihkan seluruh data uji coba & mereset basis data kuesioner ke 0 responden (Mode Produksi Bersih)', 'AMAN');
+  verifikasiLiveInputNpm();
+  renderTabelPeriodeKuesioner();
+  perbaruiDashboard();
+}
 
 let LOG_KEAMANAN_SISTEM = [
   { waktu: new Date().toLocaleString('id-ID'), aktor: 'Sistem SPMI', aktivitas: 'Inisialisasi Modul Keamanan (Anti-XSS, Anti-Duplikat NPM per Periode, Pseudonimisasi SHA-256)', status: 'AMAN' },
@@ -1381,12 +1413,12 @@ function bukaModalLoginPeran(peranTarget) {
   document.getElementById('pesanPinError').innerText = '';
   if (peranTarget === 'OPERATOR') {
     document.getElementById('judulModalLogin').innerText = '⚙️ Otorisasi Masuk Laman Operator (5 Menu)';
-    document.getElementById('inputUserLogin').value = 'Masukan Email';
-    document.getElementById('inputPinAdmin').value = 'Masukan PIN';
+    document.getElementById('inputUserLogin').value = 'operator@uniled.ac.id';
+    document.getElementById('inputPinAdmin').value = 'OPR2026';
   } else {
     document.getElementById('judulModalLogin').innerText = '🛡️ Otorisasi Masuk Laman Admin Penuh (7 Menu)';
-    document.getElementById('inputUserLogin').value = 'Masukan Email';
-    document.getElementById('inputPinAdmin').value = 'Masukan PIN';
+    document.getElementById('inputUserLogin').value = 'admin@uniled.ac.id';
+    document.getElementById('inputPinAdmin').value = 'UNILED2026';
   }
   document.getElementById('modalPinAdmin').style.display = 'flex';
 }
@@ -1681,6 +1713,7 @@ function kirimKuesionerBaru() {
     antrean.push(entriBaru);
     localStorage.setItem(STORAGE_KEY_OFFLINE_QUEUE, JSON.stringify(antrean));
     DATA_RESPONDEN.unshift(entriBaru);
+    simpanDataRespondenProduksi();
     document.getElementById('notif_kirim').style.color = '#d97706';
     document.getElementById('notif_kirim').innerText = `📡 Jaringan Offline: Kuesioner diamankan di penyimpanan perangkat (Antrean: ${antrean.length}) & dashboard lokal diperbarui.`;
     catatLogKeamanan(npmMasked, 'Kuesioner disimpan di antrean Offline-First perangkat', 'PERINGATAN');
@@ -1690,6 +1723,7 @@ function kirimKuesionerBaru() {
   }
 
   DATA_RESPONDEN.unshift(entriBaru);
+  simpanDataRespondenProduksi();
   document.getElementById('notif_kirim').style.color = '#059669';
   document.getElementById('notif_kirim').innerText = `✅ Berhasil disimpan pada periode ${periodeAktif.nama}! Silakan klik tombol "🖨️ Cetak Bukti Pengisian Kuesioner".`;
   catatLogKeamanan(npmMasked, `Kuesioner baru diterima pada periode ${periodeAktif.nama}`, 'AMAN');
@@ -1891,22 +1925,22 @@ function bangunTab4Dan5() {
           ]
         },
         options: { responsive: true }
-      });
-    }
-    const cKls = document.getElementById('chartKlaster_T5');
-    if (cKls) {
-      if (charts.kls5) charts.kls5.destroy();
-      const mapKlaster = {};
-      DATA_RESPONDEN.forEach(r => { const k = r.klaster.split('(')[0].trim(); mapKlaster[k] = (mapKlaster[k] || 0) + 1; });
-      charts.kls5 = new Chart(cKls, {
-        type: 'doughnut',
-        data: {
-          labels: Object.keys(mapKlaster),
-          datasets: [{ data: Object.values(mapKlaster), backgroundColor: ['#10b981', '#3b82f6', '#ef4444', '#94a3b8'] }]
-        },
-        options: { responsive: true }
-      });
-    }
+function hapusPeriodeKuesioner(idx) {
+  const targetPrd = DAFTAR_PERIODE_KUESIONER[idx];
+  if (!targetPrd) return;
+  const namaHapus = targetPrd.nama;
+  DAFTAR_PERIODE_KUESIONER.splice(idx, 1);
+  if (parseInt(document.getElementById('prd_edit_index').value, 10) === idx) {
+    batalEditPeriode();
+  }
+  sinkronkanTampilanPeriodeAktif();
+  renderTabelPeriodeKuesioner();
+  perbaruiDashboard();
+  catatLogKeamanan('Administrator', `Menghapus periode pengisian: ${namaHapus}`, 'PERINGATAN');
+  const notif = document.getElementById('notif_periode');
+  if (notif) {
+    notif.style.color = '#dc2626';
+    notif.innerText = `🗑️ Periode "${namaHapus}" telah dihapus dari daftar jadwal.`;
   }
 }
 
@@ -1953,16 +1987,16 @@ function renderTabelAkunPengelola() {
         ? '<span style="font-size:11px;color:#94a3b8;font-weight:700;">🔒 Utama</span>'
         : `<button type="button" onclick="hapusAkunPengelola(${u.idxAsli})" style="background:#fee2e2;color:#991b1b;border:1px solid #fecaca;padding:5px 9px;border-radius:7px;font-size:11.5px;font-weight:700;cursor:pointer;">🗑️ Hapus</button>`;
       html += `<tr>
-        <td><strong>${escapeHTML(u.nama)}</strong></td>
-        <td>${escapeHTML(u.unit)}</td>
-        <td>${bdgRole}</td>
-        <td><code>${escapeHTML(u.email)}</code><br><span style="font-size:11px;color:#64748b;">PIN: <code>${escapeHTML(u.pin)}</code></span></td>
-        <td>${bdgStatus}</td>
-        <td style="white-space:nowrap;text-align:center;">
-          <button type="button" onclick="mulaiEditAkun(${u.idxAsli})" style="background:#e0f2fe;color:#075985;border:1px solid #bae6fd;padding:5px 9px;border-radius:7px;font-size:11.5px;font-weight:700;cursor:pointer;margin-right:4px;">✏️ Edit</button>
-          ${btnHapus}
-        </td>
-      </tr>`;
+  let html = '<tr><th>Periode</th><th>NPM</th><th>Program Studi</th><th>Semester</th><th>Status Beasiswa</th><th>Rata2 P</th><th>Rata2 I</th><th>GLB-01</th><th>Klaster</th></tr>';
+  if (filtered.length === 0) {
+    html += '<tr><td colspan="9" style="text-align:center;color:#64748b;padding:18px;">Belum ada data respons kuesioner yang masuk. Sistem bersih dan siap menerima pengisian mahasiswa.</td></tr>';
+  } else {
+    filtered.forEach(r => {
+      const pValid = r.p.filter(v => v !== null && !isNaN(v));
+      const avgP = pValid.length ? (pValid.reduce((a, b) => a + b, 0) / pValid.length).toFixed(2) : 'N/A';
+      const avgI = (r.i.reduce((a, b) => a + b, 0) / r.i.length).toFixed(2);
+      const idTampil = tampilPenuh ? escapeHTML(r.npm) : escapeHTML(r.npm_masked);
+      html += `<tr><td><span class="badge badge-good">${escapeHTML(r.periode || 'Ganjil 2026/2027')}</span></td><td><code>${idTampil}</code></td><td>${escapeHTML(r.prodi)}</td><td>${escapeHTML(r.sem)}</td><td>${escapeHTML(r.bea.split('(')[0])}</td><td><strong>${avgP}</strong></td><td>${avgI}</td><td>${r.glb1 ?? '-'}</td><td><span class="badge badge-good">${escapeHTML(r.klaster.split('(')[0])}</span></td></tr>`;
     });
   }
   tbl.innerHTML = html;
@@ -1987,33 +2021,33 @@ function mulaiEditAkun(idx) {
 }
 
 function batalEditAkun() {
-  document.getElementById('usr_edit_index').value = '-1';
-  document.getElementById('usr_nama').value = '';
-  document.getElementById('usr_email').value = '';
-  document.getElementById('usr_pin').value = '';
-  document.getElementById('usr_role').value = 'OPERATOR';
-  document.getElementById('usr_status').value = 'Aktif';
+  const tbl49 = document.getElementById('tabel_49_t4');
+  if (tbl49) {
+    const urutGap = [...DATA_INDIKATOR].sort((a, b) => (a['GAP (P - I)'] ?? 0) - (b['GAP (P - I)'] ?? 0));
+    let h49 = '<tr><th>Kode</th><th>Aspek</th><th>Deskripsi Indikator Layanan</th><th>n</th><th>Kepuasan (P)</th><th>Kepentingan (I)</th><th>GAP (P-I)</th></tr>';
+    urutGap.forEach(d => {
+      const pVal = Number.isFinite(d['Kepuasan (P)']) ? d['Kepuasan (P)'].toFixed(2) : '-';
+      const iVal = Number.isFinite(d['Kepentingan (I)']) ? d['Kepentingan (I)'].toFixed(2) : '-';
+      const gVal = d['GAP (P - I)'];
+      const hasGap = Number.isFinite(gVal);
+      const cls = !hasGap ? 'badge-warn' : (gVal <= -0.8 ? 'badge-bad' : (gVal <= -0.3 ? 'badge-warn' : 'badge-good'));
+      const gTxt = hasGap ? `${gVal >= 0 ? '+' : ''}${gVal.toFixed(2)}` : 'Menunggu Data';
+      h49 += `<tr><td><strong>${d.Kode}</strong></td><td>${d.Aspek}</td><td>${escapeHTML(d['Deskripsi Indikator Layanan'])}</td><td>${d['Pengguna (n)']}</td><td>${pVal}</td><td>${iVal}</td><td><span class="badge ${cls}">${gTxt}</span></td></tr>`;
+    });
+    tbl49.innerHTML = h49;
+  }
 
-  document.getElementById('judul_form_akun').innerText = '➕ Tambah Akun Admin atau Operator Baru';
-  document.getElementById('btn_simpan_akun').innerText = '💾 Simpan & Aktifkan Akun Baru';
-  document.getElementById('btn_simpan_akun').style.background = '#1e3a8a';
-  document.getElementById('btn_batal_edit_akun').style.display = 'none';
-}
-
-function simpanAkunPengelola() {
-  const idxEdit = parseInt(document.getElementById('usr_edit_index').value, 10);
-  const nama = escapeHTML(document.getElementById('usr_nama').value.trim());
-  const unit = document.getElementById('usr_unit').value;
-  const role = document.getElementById('usr_role').value;
-  const status = document.getElementById('usr_status').value;
-  const email = escapeHTML(document.getElementById('usr_email').value.trim());
-  const pin = escapeHTML(document.getElementById('usr_pin').value.trim());
-  const notif = document.getElementById('notif_tambah_akun');
-
-  if (!nama || !email || pin.length < 4) {
-    notif.style.color = '#dc2626';
-    notif.innerText = '⚠️ Lengkapi Nama, Email Login, dan PIN minimal 4 karakter.';
-    return;
+  const tblKua = document.getElementById('tabel_kua_t4');
+  if (tblKua) {
+    let hKua = '<tr><th>NPM</th><th>Program Studi</th><th>[KUA-01] Memuaskan</th><th>[KUA-02] Kendala Mendesak</th><th>[KUA-03] Harapan Inovasi</th><th>[KUA-04] Saran Tambahan</th></tr>';
+    if (DATA_RESPONDEN.length === 0) {
+      hKua += '<tr><td colspan="6" style="text-align:center;color:#64748b;padding:18px;">Belum ada rekaman aspirasi kualitatif. Data akan terisi otomatis saat mahasiswa mengirimkan kuesioner.</td></tr>';
+    } else {
+      DATA_RESPONDEN.slice(0, 40).forEach(r => {
+        hKua += `<tr><td><code>${escapeHTML(r.npm)}</code></td><td>${escapeHTML(r.prodi)}</td><td>${escapeHTML(r.kua1)}</td><td>${escapeHTML(r.kua2)}</td><td>${escapeHTML(r.kua3)}</td><td>${escapeHTML(r.kua4)}</td></tr>`;
+      });
+    }
+    tblKua.innerHTML = hKua;
   }
 
   const duplikat = DAFTAR_AKUN_PENGELOLA.some((u, i) => i !== idxEdit && u.email.toLowerCase() === email.toLowerCase());
