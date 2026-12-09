@@ -1381,12 +1381,12 @@ function bukaModalLoginPeran(peranTarget) {
   document.getElementById('pesanPinError').innerText = '';
   if (peranTarget === 'OPERATOR') {
     document.getElementById('judulModalLogin').innerText = '⚙️ Otorisasi Masuk Laman Operator (5 Menu)';
-    document.getElementById('inputUserLogin').value = 'operator@uniled.ac.id';
-    document.getElementById('inputPinAdmin').value = 'OPR2026';
+    document.getElementById('inputUserLogin').value = 'Masukan Email';
+    document.getElementById('inputPinAdmin').value = 'Masukan PIN';
   } else {
     document.getElementById('judulModalLogin').innerText = '🛡️ Otorisasi Masuk Laman Admin Penuh (7 Menu)';
-    document.getElementById('inputUserLogin').value = 'admin@uniled.ac.id';
-    document.getElementById('inputPinAdmin').value = 'UNILED2026';
+    document.getElementById('inputUserLogin').value = 'Masukan Email';
+    document.getElementById('inputPinAdmin').value = 'Masukan PIN';
   }
   document.getElementById('modalPinAdmin').style.display = 'flex';
 }
