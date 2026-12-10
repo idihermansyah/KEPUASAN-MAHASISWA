@@ -1,234 +1,157 @@
 import os
+import shutil
 from datetime import datetime
 import numpy as np
 import pandas as pd
+import streamlit as st
 import plotly.express as px
 import plotly.graph_objects as go
-import streamlit as st
 
 st.set_page_config(
-    page_title="SPMI UNILED — Sistem Analisis Kepuasan Mahasiswa",
+    page_title="SPMI UNILED — Kepuasan Layanan Kemahasiswaan",
     page_icon="🎓",
-    layout="wide",
-    initial_sidebar_state="expanded"
+    layout="wide"
 )
 
-st.markdown("""
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-html, body, [class*="css"] {
-    font-family: 'Plus Jakarta Sans', sans-serif;
-}
-.hero-uniled {
-    background: linear-gradient(135deg, #091326 0%, #172E6E 55%, #0F4C5C 100%);
-    padding: 1.5rem 1.85rem;
-    border-radius: 1.25rem;
-    color: #ffffff;
-    margin-bottom: 1.25rem;
-    box-shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.35);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-}
-.hero-badge {
-    display: inline-block;
-    background: rgba(251, 191, 36, 0.18);
-    color: #FCD34D;
-    border: 1px solid rgba(251, 191, 36, 0.4);
-    font-size: 0.72rem;
-    font-weight: 800;
-    padding: 0.2rem 0.65rem;
-    border-radius: 999px;
-    letter-spacing: 0.04em;
-    margin-bottom: 0.45rem;
-}
-div[data-testid="stMetric"] {
-    background: #ffffff;
-    border: 1px solid #E2E8F0;
-    border-top: 4px solid #1E3A8A;
-    padding: 1rem 1.15rem;
-    border-radius: 1rem;
-    box-shadow: 0 4px 16px -4px rgba(15, 23, 42, 0.06);
-}
-</style>
-""", unsafe_allow_html=True)
-
 CSV_PATH = "data_spmi_uniled.csv"
-PETA_PRODI = {
-    "S1 Manajemen (FEB)": "Fakultas Ekonomi dan Bisnis (FEB)",
-    "S1 Bisnis Digital (FEB)": "Fakultas Ekonomi dan Bisnis (FEB)",
-    "S2 Ilmu Manajemen / Magister Manajemen (FEB)": "Fakultas Ekonomi dan Bisnis (FEB)",
-    "S1 Sistem Informasi (FST)": "Fakultas Sains dan Teknologi (FST)",
-    "S1 Sains Data (FST)": "Fakultas Sains dan Teknologi (FST)",
-    "S1 Rekayasa Perangkat Lunak (FST)": "Fakultas Sains dan Teknologi (FST)"
-}
-ASPEK_LIST = [
-    ("X1", "Organisasi Kemahasiswaan"),
-    ("X2", "Administrasi & Informasi"),
-    ("X3", "Kesejahteraan & Beasiswa"),
-    ("X4", "Konseling & Karir"),
-    ("X5", "Karakter & Orientasi"),
-    ("X6", "Penalaran & Minat Bakat"),
-    ("X7", "Kesehatan & Keselamatan")
-]
-
-BUTIR_LENGKAP_LIST = [
-    ("X1", "X1.1", "Kemudahan prosedur perizinan dan pengesahan kegiatan organisasi mahasiswa (BEM, HIMA, UKM)"),
-    ("X1", "X1.2", "Kejelasan pedoman tata kelola dan standar operasional penyelenggaraan kegiatan kemahasiswaan"),
-    ("X1", "X1.3", "Dukungan pendanaan dan fasilitas sarana prasarana kampus untuk program kerja organisasi mahasiswa"),
-    ("X1", "X1.4", "Kecepatan proses pencairan dana dan transparansi pelaporan pertanggungjawaban kegiatan Ormawa"),
-    ("X1", "X1.5", "Kualitas pembinaan dan pendampingan dosen pembina terhadap pengurus organisasi kemahasiswaan"),
-    ("X1", "X1.6", "Kesempatan mengikuti pelatihan kepemimpinan (LKMM) dan pengembangan manajemen organisasi"),
-    ("X1", "X1.7", "Keadilan distribusi akses penggunaan ruang sekretariat dan fasilitas aula kegiatan kemahasiswaan"),
-    ("X2", "X2.1", "Kecepatan dan ketepatan pelayanan surat keterangan aktif kuliah, rekomendasi, dan dispensasi kegiatan"),
-    ("X2", "X2.2", "Kemudahan akses sistem informasi kemahasiswaan secara daring (portal digital & layanan terpadu)"),
-    ("X2", "X2.3", "Kejelasan alur informasi pengumuman akademik, kegiatan lomba, dan agenda kemahasiswaan"),
-    ("X2", "X2.4", "Keramahan, kesopanan, dan sikap responsif staf bagian kemahasiswaan dalam melayani mahasiswa"),
-    ("X2", "X2.5", "Ketepatan waktu penyelesaian dokumen administrasi sesuai standar waktu layanan yang dijanjikan"),
-    ("X2", "X2.6", "Kemudahan layanan pengajuan dan pencatatan Surat Keterangan Pendamping Ijazah (SKPI)"),
-    ("X2", "X2.7", "Ketersediaan kanal pengaduan dan kecepatan tindak lanjut atas keluhan layanan administrasi mahasiswa"),
-    ("X3", "X3.1", "Keterbukaan dan pemerataan penyebaran informasi program beasiswa (KIP-Kuliah, Yayasan, Mitra)"),
-    ("X3", "X3.2", "Objektivitas dan transparansi proses seleksi penerima beasiswa di lingkungan kampus"),
-    ("X3", "X3.3", "Ketepatan waktu pencairan dana bantuan pendidikan atau beasiswa bagi mahasiswa penerima"),
-    ("X3", "X3.4", "Kemudahan mekanisme pengajuan keringanan atau penundaan pembayaran UKT bagi mahasiswa terkendala"),
-    ("X3", "X3.5", "Kualitas pembinaan dan monitoring prestasi akademik bagi mahasiswa penerima beasiswa"),
-    ("X3", "X3.6", "Ketersediaan informasi peluang kerja paruh waktu, magang berbayar, dan bantuan kewirausahaan"),
-    ("X3", "X3.7", "Kenyamanan fasilitas umum pendukung kesejahteraan mahasiswa (kantin sehat, area diskusi, Wi-Fi)"),
-    ("X4", "X4.1", "Ketersediaan tenaga konselor profesional yang mudah dihubungi oleh mahasiswa"),
-    ("X4", "X4.2", "Jaminan kerahasiaan data dan privasi mahasiswa dalam setiap sesi bimbingan konseling"),
-    ("X4", "X4.3", "Kenyamanan dan kelayakan ruang layanan konseling yang menjaga privasi mahasiswa"),
-    ("X4", "X4.4", "Efektivitas layanan pendampingan psikologis dalam membantu mengatasi tekanan studi maupun pribadi"),
-    ("X4", "X4.5", "Ketersediaan program edukasi literasi kesehatan mental dan pencegahan perundungan (anti-bullying)"),
-    ("X4", "X4.6", "Kualitas layanan pusat karir (career center), bimbingan penyusunan CV, dan persiapan wawancara kerja"),
-    ("X4", "X4.7", "Ketersediaan informasi lowongan kerja, job fair, dan jejaring alumni bagi calon lulusan"),
-    ("X5", "X5.1", "Kualitas penyelenggaraan Pengenalan Kehidupan Kampus bagi Mahasiswa Baru (PKKMB) yang edukatif"),
-    ("X5", "X5.2", "Bebasnya kegiatan orientasi mahasiswa baru dari praktik perpeloncoan maupun kekerasan fisik/verbal"),
-    ("X5", "X5.3", "Efektivitas program pembinaan karakter, etika akademik, dan integritas anti-plagiarisme"),
-    ("X5", "X5.4", "Ketersediaan kegiatan pembinaan kerohanian dan toleransi antarumat beragama di lingkungan kampus"),
-    ("X5", "X5.5", "Dukungan kampus terhadap kegiatan pengabdian masyarakat dan kepedulian sosial mahasiswa"),
-    ("X5", "X5.6", "Kejelasan sosialisasi kode etik mahasiswa serta aturan tata tertib kehidupan kampus"),
-    ("X5", "X5.7", "Peran teladan sivitas akademika dalam membangun budaya kampus yang santun dan inklusif"),
-    ("X6", "X6.1", "Dukungan bimbingan dosen dalam penyusunan proposal Program Kreativitas Mahasiswa (PKM) dan hibah"),
-    ("X6", "X6.2", "Fasilitasi pendanaan dan pengiriman delegasi mahasiswa pada kompetisi ilmiah tingkat regional/nasional"),
-    ("X6", "X6.3", "Ketersediaan wadah pengembangan minat bakat di bidang olahraga, seni, dan budaya"),
-    ("X6", "X6.4", "Kelayakan peralatan dan fasilitas latihan untuk mendukung pengembangan minat dan bakat mahasiswa"),
-    ("X6", "X6.5", "Pemberian apresiasi atau penghargaan kampus atas prestasi akademik maupun non-akademik mahasiswa"),
-    ("X6", "X6.6", "Ketersediaan klinik penulisan karya ilmiah, publikasi jurnal, dan pelatihan riset mahasiswa"),
-    ("X6", "X6.7", "Kualitas penyelenggaraan seminar, lokakarya, dan kuliah umum untuk memperluas wawasan mahasiswa"),
-    ("X7", "X7.1", "Ketersediaan fasilitas pertolongan pertama (P3K) dan layanan klinik kesehatan dasar bagi mahasiswa"),
-    ("X7", "X7.2", "Kecepatan penanganan medis awal apabila terjadi kondisi darurat kesehatan mahasiswa di kampus"),
-    ("X7", "X7.3", "Tingkat keamanan lingkungan kampus dan area parkir kendaraan mahasiswa pada jam perkuliahan"),
-    ("X7", "X7.4", "Ketersediaan rambu keselamatan, jalur evakuasi bencana, dan alat pemadam api ringan (APAR)"),
-    ("X7", "X7.5", "Kebersihan dan sanitasi fasilitas toilet, ruang kelas, serta area terbuka di lingkungan kampus"),
-    ("X7", "X7.6", "Ketersediaan aksesibilitas fasilitas kampus yang ramah bagi mahasiswa berkebutuhan khusus"),
-    ("X7", "X7.7", "Efektivitas satuan tugas pencegahan dan penanganan kekerasan seksual (Satgas PPKS) di kampus")
-]
+BACKUP_PATH = "data_spmi_uniled_backup_aman.csv"
+PETA_PRODI = {'S1 Manajemen (FEB)': 'Fakultas Ekonomi dan Bisnis (FEB)', 'S1 Bisnis Digital (FEB)': 'Fakultas Ekonomi dan Bisnis (FEB)', 'S2 Ilmu Manajemen / Magister Manajemen (FEB)': 'Fakultas Ekonomi dan Bisnis (FEB)', 'S1 Sistem Informasi (FST)': 'Fakultas Sains dan Teknologi (FST)', 'S1 Sains Data (FST)': 'Fakultas Sains dan Teknologi (FST)', 'S1 Rekayasa Perangkat Lunak (FST)': 'Fakultas Sains dan Teknologi (FST)'}
+ASPEK_LIST = [('X1', 'X1. Layanan Pembinaan & Pengembangan Organisasi Kemahasiswaan'), ('X2', 'X2. Layanan Administrasi & Informasi Kemahasiswaan'), ('X3', 'X3. Layanan Kesejahteraan, Beasiswa & Bantuan Keuangan'), ('X4', 'X4. Layanan Bimbingan Konseling, Kesehatan Mental & Karir'), ('X5', 'X5. Layanan Pengembangan Karakter, Etika & Orientasi Mahasiswa Baru'), ('X6', 'X6. Layanan Penalaran, Kreativitas, Minat & Bakat Mahasiswa'), ('X7', 'X7. Layanan Kesehatan, Keamanan & Keselamatan Lingkungan Kampus')]
+BUTIR_LENGKAP_LIST = [('X1', 'X1.1', 'Kemudahan prosedur perizinan dan pengesahan kegiatan organisasi mahasiswa (BEM, HIMA, UKM)'), ('X1', 'X1.2', 'Kejelasan pedoman tata kelola dan standar operasional penyelenggaraan kegiatan kemahasiswaan'), ('X1', 'X1.3', 'Dukungan pendanaan dan fasilitas sarana prasarana kampus untuk program kerja organisasi mahasiswa'), ('X1', 'X1.4', 'Kecepatan proses pencairan dana dan transparansi pelaporan pertanggungjawaban kegiatan Ormawa'), ('X1', 'X1.5', 'Kualitas pembinaan dan pendampingan dosen pembina terhadap pengurus organisasi kemahasiswaan'), ('X1', 'X1.6', 'Kesempatan mengikuti pelatihan kepemimpinan (LKMM) dan pengembangan manajemen organisasi'), ('X1', 'X1.7', 'Keadilan distribusi akses penggunaan ruang sekretariat dan fasilitas aula kegiatan kemahasiswaan'), ('X2', 'X2.1', 'Kecepatan dan ketepatan pelayanan surat keterangan aktif kuliah, rekomendasi, dan dispensasi kegiatan'), ('X2', 'X2.2', 'Kemudahan akses sistem informasi kemahasiswaan secara daring (portal digital & layanan terpadu)'), ('X2', 'X2.3', 'Kejelasan alur informasi pengumuman akademik, kegiatan lomba, dan agenda kemahasiswaan'), ('X2', 'X2.4', 'Keramahan, kesopanan, dan sikap responsif staf bagian kemahasiswaan dalam melayani mahasiswa'), ('X2', 'X2.5', 'Ketepatan waktu penyelesaian dokumen administrasi sesuai standar waktu layanan yang dijanjikan'), ('X2', 'X2.6', 'Kemudahan layanan pengajuan dan pencatatan Surat Keterangan Pendamping Ijazah (SKPI)'), ('X2', 'X2.7', 'Ketersediaan kanal pengaduan dan kecepatan tindak lanjut atas keluhan layanan administrasi mahasiswa'), ('X3', 'X3.1', 'Keterbukaan dan pemerataan penyebaran informasi program beasiswa (KIP-Kuliah, Yayasan, Mitra)'), ('X3', 'X3.2', 'Objektivitas dan transparansi proses seleksi penerima beasiswa di lingkungan kampus'), ('X3', 'X3.3', 'Ketepatan waktu pencairan dana bantuan pendidikan atau beasiswa bagi mahasiswa penerima'), ('X3', 'X3.4', 'Kemudahan mekanisme pengajuan keringanan atau penundaan pembayaran UKT bagi mahasiswa terkendala'), ('X3', 'X3.5', 'Kualitas pembinaan dan monitoring prestasi akademik bagi mahasiswa penerima beasiswa'), ('X3', 'X3.6', 'Ketersediaan informasi peluang kerja paruh waktu, magang berbayar, dan bantuan kewirausahaan'), ('X3', 'X3.7', 'Kenyamanan fasilitas umum pendukung kesejahteraan mahasiswa (kantin sehat, area diskusi, Wi-Fi)'), ('X4', 'X4.1', 'Ketersediaan tenaga konselor profesional yang mudah dihubungi oleh mahasiswa'), ('X4', 'X4.2', 'Jaminan kerahasiaan data dan privasi mahasiswa dalam setiap sesi bimbingan konseling'), ('X4', 'X4.3', 'Kenyamanan dan kelayakan ruang layanan konseling yang menjaga privasi mahasiswa'), ('X4', 'X4.4', 'Efektivitas layanan pendampingan psikologis dalam membantu mengatasi tekanan studi maupun pribadi'), ('X4', 'X4.5', 'Ketersediaan program edukasi literasi kesehatan mental dan pencegahan perundungan (anti-bullying)'), ('X4', 'X4.6', 'Kualitas layanan pusat karir (career center), bimbingan penyusunan CV, dan persiapan wawancara kerja'), ('X4', 'X4.7', 'Ketersediaan informasi lowongan kerja, job fair, dan jejaring alumni bagi calon lulusan'), ('X5', 'X5.1', 'Kualitas penyelenggaraan Pengenalan Kehidupan Kampus bagi Mahasiswa Baru (PKKMB) yang edukatif'), ('X5', 'X5.2', 'Bebasnya kegiatan orientasi mahasiswa baru dari praktik perpeloncoan maupun kekerasan fisik/verbal'), ('X5', 'X5.3', 'Efektivitas program pembinaan karakter, etika akademik, dan integritas anti-plagiarisme'), ('X5', 'X5.4', 'Ketersediaan kegiatan pembinaan kerohanian dan toleransi antarumat beragama di lingkungan kampus'), ('X5', 'X5.5', 'Dukungan kampus terhadap kegiatan pengabdian masyarakat dan kepedulian sosial mahasiswa'), ('X5', 'X5.6', 'Kejelasan sosialisasi kode etik mahasiswa serta aturan tata tertib kehidupan kampus'), ('X5', 'X5.7', 'Peran teladan sivitas akademika dalam membangun budaya kampus yang santun dan inklusif'), ('X6', 'X6.1', 'Dukungan bimbingan dosen dalam penyusunan proposal Program Kreativitas Mahasiswa (PKM) dan hibah'), ('X6', 'X6.2', 'Fasilitasi pendanaan dan pengiriman delegasi mahasiswa pada kompetisi ilmiah tingkat regional/nasional'), ('X6', 'X6.3', 'Ketersediaan wadah pengembangan minat bakat di bidang olahraga, seni, dan budaya'), ('X6', 'X6.4', 'Kelayakan peralatan dan fasilitas latihan untuk mendukung pengembangan minat dan bakat mahasiswa'), ('X6', 'X6.5', 'Pemberian apresiasi atau penghargaan kampus atas prestasi akademik maupun non-akademik mahasiswa'), ('X6', 'X6.6', 'Ketersediaan klinik penulisan karya ilmiah, publikasi jurnal, dan pelatihan riset mahasiswa'), ('X6', 'X6.7', 'Kualitas penyelenggaraan seminar, lokakarya, dan kuliah umum untuk memperluas wawasan mahasiswa'), ('X7', 'X7.1', 'Ketersediaan fasilitas pertolongan pertama (P3K) dan layanan klinik kesehatan dasar bagi mahasiswa'), ('X7', 'X7.2', 'Kecepatan penanganan medis awal apabila terjadi kondisi darurat kesehatan mahasiswa di kampus'), ('X7', 'X7.3', 'Tingkat keamanan lingkungan kampus dan area parkir kendaraan mahasiswa pada jam perkuliahan'), ('X7', 'X7.4', 'Ketersediaan rambu keselamatan, jalur evakuasi bencana, dan alat pemadam api ringan (APAR)'), ('X7', 'X7.5', 'Kebersihan dan sanitasi fasilitas toilet, ruang kelas, serta area terbuka di lingkungan kampus'), ('X7', 'X7.6', 'Ketersediaan aksesibilitas fasilitas kampus yang ramah bagi mahasiswa berkebutuhan khusus'), ('X7', 'X7.7', 'Efektivitas satuan tugas pencegahan dan penanganan kekerasan seksual (Satgas PPKS) di kampus')]
 
 @st.cache_data
-def muat_data():
-    if os.path.exists(CSV_PATH):
-        df_loaded = pd.read_csv(CSV_PATH)
-        # Buat cadangan otomatis sebelum sesi berjalan agar data responden aman saat pembaruan sistem
-        df_loaded.to_csv("data_spmi_uniled_backup_aman.csv", index=False)
-        return df_loaded
+def muat_dataset_spmi(path_file):
+    if os.path.exists(path_file):
+        return pd.read_csv(path_file)
+    elif os.path.exists(BACKUP_PATH):
+        return pd.read_csv(BACKUP_PATH)
     return pd.DataFrame()
 
 if "df_data" not in st.session_state:
-    st.session_state.df_data = muat_data()
-if "peran_login" not in st.session_state:
-    st.session_state.peran_login = "MAHASISWA"
+    st.session_state.df_data = muat_dataset_spmi(CSV_PATH)
+    if not st.session_state.df_data.empty and not os.path.exists(BACKUP_PATH):
+        st.session_state.df_data.to_csv(BACKUP_PATH, index=False)
+
 if "periode_cfg" not in st.session_state:
     st.session_state.periode_cfg = {
         "TA 2026/2027 - Ganjil": {"status": "DIBUKA", "mulai": "2026-09-01", "selesai": "2027-01-31"},
         "TA 2025/2026 - Genap": {"status": "DITUTUP", "mulai": "2026-02-01", "selesai": "2026-07-31"}
     }
+
 if "users_db" not in st.session_state:
     st.session_state.users_db = pd.DataFrame([
         {"Nama": "Ketua LPM UNILED", "Email": "admin@uniled.ac.id", "Peran": "ADMIN", "PIN": "ADM2026"},
         {"Nama": "Staf Kemahasiswaan", "Email": "operator@uniled.ac.id", "Peran": "OPERATOR", "PIN": "OPR2026"}
     ])
 
-df_all = st.session_state.df_data
+if "peran_aktif" not in st.session_state:
+    st.session_state.peran_aktif = "MAHASISWA"
 
-with st.sidebar:
-    st.markdown("### 🔑 Kunci Periode Pengisian")
-    opsi_periode = list(st.session_state.periode_cfg.keys()) + ["SEMUA PERIODE"]
-    kunci_periode = st.selectbox("Pilih Periode Aktif:", opsi_periode, index=0)
-    st.divider()
-    st.markdown("### 🔐 Akses Peran (RBAC)")
-    st.info(f"Peran Aktif: **{st.session_state.peran_login}**")
-    if st.session_state.peran_login == "MAHASISWA":
-        em_in = st.text_input("Email UNILED", placeholder="admin@uniled.ac.id")
-        pin_in = st.text_input("PIN Akses", type="password", placeholder="ADM2026 / OPR2026")
-        if st.button("Masuk Operator / Admin", use_container_width=True):
-            cek = st.session_state.users_db[(st.session_state.users_db["Email"] == em_in) & (st.session_state.users_db["PIN"] == pin_in)]
-            if not cek.empty:
-                st.session_state.peran_login = cek.iloc[0]["Peran"]
-                st.rerun()
-            else:
-                st.error("Email atau PIN salah.")
-    else:
-        if st.button("🚪 Keluar ke Mode Mahasiswa", use_container_width=True):
-            st.session_state.peran_login = "MAHASISWA"
-            st.rerun()
-
-df_filtered = df_all if kunci_periode == "SEMUA PERIODE" else df_all[df_all["Periode"] == kunci_periode]
-
-st.markdown(f"""
-<div class="hero-uniled">
-    <div class="hero-badge">SPMI • FM-SPMI-UNILED-03.04-REV02 • KOTA PAGAR ALAM</div>
-    <h2 style="margin:0; font-weight:800; letter-spacing:-0.01em;">🎓 Sistem Analisis Tingkat Kepuasan &amp; Kepentingan Layanan Kemahasiswaan</h2>
-    <p style="margin:0.35rem 0 0 0; color:#CBD5E1; font-size:0.88rem;">
-        Universitas Lembah Dempo (UNILED) &nbsp;|&nbsp; Kunci Periode Aktif: <strong style="color:#FDE68A;">{kunci_periode}</strong> &nbsp;|&nbsp; Peran: <strong style="color:#6EE7B7;">{st.session_state.peran_login}</strong>
-    </p>
+# Header Portal Eksekutif
+st.markdown("""
+<div style="background: linear-gradient(135deg, #091326 0%, #172E6E 55%, #0F4C5C 100%); padding: 20px 26px; border-radius: 18px; color: white; margin-bottom: 16px;">
+    <div style="font-size: 11px; font-weight: 700; color: #FCD34D; letter-spacing: 0.08em;">SPMI • DOKUMEN MUTU FM-SPMI-UNILED-03.04-REV02</div>
+    <h2 style="margin: 4px 0 2px 0; font-weight: 800;">SISTEM ANALISIS KEPUASAN & KEPENTINGAN LAYANAN KEMAHASISWAAN</h2>
+    <div style="font-size: 13px; color: #DBEAFE;">Universitas Lembah Dempo (UNILED) — Lembaga Penjaminan Mutu • Kota Pagar Alam</div>
 </div>
 """, unsafe_allow_html=True)
 
-menu_opsi = ["📝 1. Formulir Kuesioner", "📊 2. Dashboard Prodi & Universitas", "🗂️ 3. Rincian Data & Visualisasi"]
-if st.session_state.peran_login in ["OPERATOR", "ADMIN"]:
-    menu_opsi += ["🔍 4. Bedah 49 Indikator", "🧠 5. Analisis Mendalam (IPA)"]
-if st.session_state.peran_login == "ADMIN":
-    menu_opsi += ["📑 6. Laporan Resmi Rektorat", "👥 7. Manajemen User, Periode & Responden"]
+# Sidebar Kontrol Kunci Periode & Autentikasi Peran RBAC
+with st.sidebar:
+    st.header("🔑 Kunci Periode & Akses")
+    opsi_periode = list(st.session_state.periode_cfg.keys()) + ["SEMUA PERIODE"]
+    kunci_periode = st.selectbox("Pilih Kunci Periode:", opsi_periode, index=0)
+    if kunci_periode != "SEMUA PERIODE":
+        info_p = st.session_state.periode_cfg[kunci_periode]
+        if info_p["status"] == "DIBUKA":
+            st.success(f"Status: DIBUKA ({info_p['mulai']} s.d. {info_p['selesai']})")
+        else:
+            st.error(f"Status: DITUTUP ({info_p['mulai']} s.d. {info_p['selesai']})")
 
-menu_pilih = st.radio("Navigasi Sistem:", menu_opsi, horizontal=True)
-
-if menu_pilih == "📝 1. Formulir Kuesioner":
-    st.subheader("📝 Formulir Survei Kepuasan & Kepentingan Layanan Kemahasiswaan (Wajib Diisi)")
-    st_p = st.session_state.periode_cfg.get(kunci_periode, {"status": "DIBUKA"})["status"]
-    if kunci_periode != "SEMUA PERIODE" and st_p != "DIBUKA":
-        st.error(f"🔒 Pengisian kuesioner pada periode **{kunci_periode}** berstatus DITUTUP.")
+    st.divider()
+    st.subheader(f"Peran Aktif: {st.session_state.peran_aktif}")
+    if st.session_state.peran_aktif == "MAHASISWA":
+        with st.expander("🔐 Login Operator / Admin LPM"):
+            em_in = st.text_input("Email Institusi")
+            pin_in = st.text_input("PIN Akses", type="password")
+            if st.button("Masuk Sistem"):
+                cocok = st.session_state.users_db[
+                    (st.session_state.users_db["Email"] == em_in.strip()) &
+                    (st.session_state.users_db["PIN"] == pin_in.strip())
+                ]
+                if not cocok.empty:
+                    st.session_state.peran_aktif = cocok.iloc[0]["Peran"]
+                    st.rerun()
+                else:
+                    st.error("Email atau PIN tidak valid.")
     else:
-        with st.form("form_survei_st"):
+        if st.button("🚪 Keluar ke Mode Mahasiswa"):
+            st.session_state.peran_aktif = "MAHASISWA"
+            st.rerun()
+
+df_all = st.session_state.df_data.copy()
+df_filtered = df_all if kunci_periode == "SEMUA PERIODE" else df_all[df_all["Periode"] == kunci_periode]
+
+menu_opsi = [
+    "📝 1. Formulir Kuesioner Mahasiswa",
+    "📊 2. Dashboard Prodi & Universitas",
+    "🗂️ 3. Rincian Data & Visualisasi"
+]
+if st.session_state.peran_aktif in ["OPERATOR", "ADMIN"]:
+    menu_opsi += [
+        "🔍 4. Bedah 49 Indikator",
+        "🧠 5. Analisis Mendalam (IPA)"
+    ]
+if st.session_state.peran_aktif == "ADMIN":
+    menu_opsi += [
+        "📑 6. Laporan Resmi Rektorat",
+        "👥 7. Manajemen User, Periode & Responden"
+    ]
+
+menu_pilih = st.radio("Navigasi Menu Sistem:", menu_opsi, horizontal=True)
+st.divider()
+
+if menu_pilih == "📝 1. Formulir Kuesioner Mahasiswa":
+    status_buka = True if kunci_periode == "SEMUA PERIODE" else (st.session_state.periode_cfg[kunci_periode]["status"] == "DIBUKA")
+    if not status_buka:
+        st.error(f"🔒 Pengisian kuesioner untuk periode **{kunci_periode}** berstatus **DITUTUP**.")
+    else:
+        st.subheader("📝 Formulir Survei Kepuasan & Kepentingan Layanan Kemahasiswaan (Wajib Diisi)")
+        st.caption("Seluruh identitas mahasiswa dan 49 indikator pertanyaan di bawah ini wajib diisi dengan lengkap.")
+        opsi_p_label = {
+            "": "-- Pilih Tingkat Kepuasan --",
+            5: "5 - Sangat Puas",
+            4: "4 - Puas",
+            3: "3 - Cukup Puas",
+            2: "2 - Tidak Puas",
+            1: "1 - Sangat Tidak Puas",
+            0: "0 - Tidak Pernah Menggunakan Layanan (N/A)"
+        }
+        opsi_i_label = {
+            "": "-- Pilih Tingkat Kepentingan --",
+            5: "5 - Sangat Penting",
+            4: "4 - Penting",
+            3: "3 - Cukup Penting",
+            2: "2 - Kurang Penting",
+            1: "1 - Tidak Penting"
+        }
+        with st.form("form_kuesioner_st"):
             c1, c2, c3 = st.columns(3)
-            npm = c1.text_input("1. NPM Mahasiswa (6–12 Digit) *")
+            npm = c1.text_input("1. NPM (6–12 Digit Angka) *", max_chars=12)
             prodi = c2.selectbox("2. Program Studi *", [""] + list(PETA_PRODI.keys()))
             semester = c3.selectbox("3. Tingkat Semester *", ["", "Semester 1-2", "Semester 3-4", "Semester 5-6", "Semester 7+"])
             c4, c5 = st.columns(2)
             ormawa = c4.selectbox("4. Keaktifan Ormawa *", ["", "Pengurus Inti / Aktif Ormawa", "Anggota Biasa", "Tidak Aktif Ormawa"])
             beasiswa = c5.selectbox("5. Status Beasiswa *", ["", "KIP-Kuliah", "Beasiswa Yayasan / Prestasi", "Mandiri (Non-Beasiswa)"])
-            st.markdown("#### Penilaian 49 Indikator Layanan Kemahasiswaan (Wajib Diisi Lengkap)")
-            opsi_p_label = {
-                "": "-- Pilih Tingkat Kepuasan --",
-                5: "5 - Sangat Puas",
-                4: "4 - Puas",
-                3: "3 - Cukup Puas",
-                2: "2 - Tidak Puas",
-                1: "1 - Sangat Tidak Puas",
-                0: "0 - Tidak Pernah Menggunakan Layanan (N/A)"
-            }
-            opsi_i_label = {
-                "": "-- Pilih Tingkat Kepentingan --",
-                5: "5 - Sangat Penting",
-                4: "4 - Penting",
-                3: "3 - Cukup Penting",
-                2: "2 - Kurang Penting",
-                1: "1 - Tidak Penting"
-            }
+
             skor_p_in, skor_i_in = {}, {}
             nomor_soal = 0
-            for k_a, n_a in ASPEK_LIST:
-                st.markdown(f"##### {k_a}. Layanan {n_a}")
-                for asp_b, kode_b, teks_b in [x for x in BUTIR_LENGKAP_LIST if x[0] == k_a]:
+            for kode_a, nama_a in ASPEK_LIST:
+                st.markdown(f"#### {nama_a}")
+                butir_aspek = [b for b in BUTIR_LENGKAP_LIST if b[0] == kode_a]
+                for _, kode_b, teks_b in butir_aspek:
                     nomor_soal += 1
-                    st.markdown(f"**{nomor_soal}. {teks_b} ***")
+                    st.markdown(f"**{nomor_soal}. {teks_b}**")
                     ca, cb = st.columns(2)
                     skor_p_in[kode_b] = ca.selectbox(
                         f"Tingkat Kepuasan / Kenyataan (No. {nomor_soal})",
@@ -273,7 +196,8 @@ if menu_pilih == "📝 1. Formulir Kuesioner":
             elif chk1 != "Sangat Setuju" or str(chk2) != "4":
                 st.error("⚠️ Verifikasi Konsentrasi tidak sesuai! Pada Butir 50 wajib memilih 'Sangat Setuju' dan Butir 51 wajib memilih angka '4'.")
             else:
-                periode_simpan_st = list(st.session_state.periode_cfg.keys())[0] if kunci_periode == "SEMUA PERIODE" else kunci_periode
+                periode_dibuka_list = [k_p for k_p, v_p in st.session_state.periode_cfg.items() if v_p.get("status") == "DIBUKA"]
+                periode_simpan_st = (periode_dibuka_list[0] if periode_dibuka_list else list(st.session_state.periode_cfg.keys())[0]) if kunci_periode == "SEMUA PERIODE" else kunci_periode
                 duplikat_st = not st.session_state.df_data[
                     (st.session_state.df_data["NPM"].astype(str) == str(npm)) &
                     (st.session_state.df_data["Periode"] == periode_simpan_st)
@@ -313,6 +237,8 @@ if menu_pilih == "📝 1. Formulir Kuesioner":
 
                     st.session_state.df_data = pd.concat([pd.DataFrame([baris_baru]), st.session_state.df_data], ignore_index=True)
                     st.session_state.df_data.to_csv(CSV_PATH, index=False)
+                    st.session_state.df_data.to_csv("data_spmi_uniled_backup_aman.csv", index=False)
+                    st.cache_data.clear()
 
                     def buat_bukti_pdf_bytes(kode_b, npm_v, prodi_v, fak_v, per_v, wkt_v):
                         def esc(txt):
@@ -361,7 +287,7 @@ if menu_pilih == "📝 1. Formulir Kuesioner":
                         return pdf_str.encode("latin-1")
 
                     bukti_pdf_bytes = buat_bukti_pdf_bytes(kode_bukti, npm, prodi, PETA_PRODI[prodi], periode_simpan_st, waktu_str)
-                    st.success(f"✅ Berhasil! Jawaban seluruh 49 indikator tersimpan ke database dengan nomor registrasi **{kode_bukti}**.")
+                    st.success(f"✅ Berhasil! Jawaban seluruh 49 indikator tersimpan permanen ke database (`{CSV_PATH}`) dan langsung terintegrasi ke seluruh dashboard & laporan dengan nomor registrasi **{kode_bukti}**.")
                     st.download_button("📥 Download Bukti Telah Melakukan Pengisian Kuesioner (PDF)", data=bukti_pdf_bytes, file_name=f"Bukti_Kuesioner_UNILED_{npm}_{kode_bukti}.pdf", mime="application/pdf")
 
 elif menu_pilih == "📊 2. Dashboard Prodi & Universitas":
@@ -436,10 +362,55 @@ elif menu_pilih == "📑 6. Laporan Resmi Rektorat":
     jenjang = st.selectbox("Pilih Jenjang Laporan Resmi:", ["UNIVERSITAS"] + list(PETA_PRODI.keys()))
     df_lap = df_filtered if jenjang == "UNIVERSITAS" else df_filtered[df_filtered["Program Studi"] == jenjang]
     st.markdown(f"### LAPORAN RESMI EVALUASI KEMAHASISWAAN — {jenjang} ({kunci_periode})")
-    st.write(f"Jumlah responden terverifikasi: **{len(df_lap)} mahasiswa**. Dokumen siap diekspor dan disahkan pimpinan unit.")
+    st.write(f"Jumlah responden terverifikasi: **{len(df_lap)} mahasiswa**. Dokumen siap diekspor ke format PDF lengkap dengan grafik visualisasi dan disahkan pimpinan unit.")
     if len(df_lap) > 0:
-        df_rep_chart = pd.DataFrame([{"Aspek": n, "Kepuasan": df_lap[f"{k}_Mean_P"].mean(), "Kepentingan": df_lap[f"{k}_Mean_I"].mean()} for k, n in ASPEK_LIST])
+        df_rep_chart = pd.DataFrame([{"Kode": k, "Aspek": n, "Kepuasan": df_lap[f"{k}_Mean_P"].mean(), "Kepentingan": df_lap[f"{k}_Mean_I"].mean()} for k, n in ASPEK_LIST])
         st.plotly_chart(px.bar(df_rep_chart, x="Aspek", y=["Kepuasan", "Kepentingan"], barmode="group", title=f"Profil Mutu Layanan — {jenjang}"), use_container_width=True)
+
+        def buat_laporan_pdf_dengan_grafik_st(unit_nama, per_nama, df_u, df_ch):
+            def esc(txt):
+                return str(txt).encode("ascii", "ignore").decode("ascii").replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
+            mp_u = df_ch["Kepuasan"].mean()
+            mi_u = df_ch["Kepentingan"].mean()
+            wf_u = df_ch["Kepentingan"] / df_ch["Kepentingan"].sum()
+            csi_u = (np.sum(wf_u * df_ch["Kepuasan"]) / 5.0) * 100.0
+            stream = "0.118 0.227 0.541 rg 42 735 511 58 re f\n"
+            stream += "BT /F2 13 Tf 1 1 1 rg 56 772 Td (UNIVERSITAS LEMBAH DEMPO - LEMBAGA PENJAMINAN MUTU) Tj ET\n"
+            stream += "BT /F1 9 Tf 1 0.92 0.65 rg 56 755 Td (LAPORAN RESMI EVALUASI KEPUASAN & KEPENTINGAN KEMAHASISWAAN) Tj ET\n"
+            stream += f"BT /F2 10 Tf 0 0 0 rg 45 712 Td ({esc('Jenjang Unit : ' + unit_nama + ' | Periode : ' + per_nama)}) Tj ET\n"
+            stream += f"BT /F1 9.5 Tf 45 693 Td ({esc(f'Responden Valid : {len(df_u)} Mhs | CSI : {csi_u:.2f}% | Kepuasan (P) : {mp_u:.3f} | Kepentingan (I) : {mi_u:.3f} | GAP : {mp_u - mi_u:+.3f}')}) Tj ET\n"
+            stream += "BT /F2 10 Tf 45 660 Td (GRAFIK PERBANDINGAN KEPUASAN [BIRU] VS KEPENTINGAN [HIJAU] PER DIMENSI) Tj ET\n"
+            for idx_r, r_ch in df_ch.iterrows():
+                yb = 625 - idx_r * 42
+                wp = int(round((r_ch["Kepuasan"] / 5.0) * 290))
+                wi = int(round((r_ch["Kepentingan"] / 5.0) * 290))
+                stream += f"BT /F2 8.5 Tf 0 0 0 rg 45 {yb + 6} Td ({esc(r_ch['Kode'] + ' ' + str(r_ch['Aspek'])[:24])}) Tj ET\n"
+                stream += f"0.118 0.227 0.541 rg 195 {yb + 9} {wp} 9 re f\n"
+                stream += f"0.051 0.580 0.533 rg 195 {yb - 2} {wi} 9 re f\n"
+                stream += f"BT /F1 8 Tf 0 0 0 rg {200 + max(wp, wi)} {yb + 3} Td (P:{r_ch['Kepuasan']:.2f} | I:{r_ch['Kepentingan']:.2f}) Tj ET\n"
+            stream += f"BT /F2 9 Tf 0 0 0 rg 45 270 Td ({esc('Disahkan secara digital oleh LPM Universitas Lembah Dempo - ' + datetime.now().strftime('%d-%m-%Y'))}) Tj ET\n"
+            objs_p = [
+                "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n",
+                "2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n",
+                "3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>\nendobj\n",
+                f"4 0 obj\n<< /Length {len(stream)} >>\nstream\n{stream}endstream\nendobj\n",
+                "5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n",
+                "6 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>\nendobj\n"
+            ]
+            pdf_s = "%PDF-1.4\n"
+            offs = [0]
+            for o_i in objs_p:
+                offs.append(len(pdf_s))
+                pdf_s += o_i
+            xp = len(pdf_s)
+            pdf_s += f"xref\n0 {len(objs_p) + 1}\n0000000000 65535 f \n"
+            for ov in offs[1:]:
+                pdf_s += f"{ov:010d} 00000 n \n"
+            pdf_s += f"trailer\n<< /Size {len(objs_p) + 1} /Root 1 0 R >>\nstartxref\n{xp}\n%%EOF"
+            return pdf_s.encode("latin-1")
+
+        pdf_lap_bytes = buat_laporan_pdf_dengan_grafik_st(jenjang, kunci_periode, df_lap, df_rep_chart)
+        st.download_button("📥 Download Laporan Resmi Lengkap + Grafik (.PDF)", data=pdf_lap_bytes, file_name=f"Laporan_Resmi_SPMI_UNILED_{jenjang.replace(' ', '_')}.pdf", mime="application/pdf")
 
 elif menu_pilih == "👥 7. Manajemen User, Periode & Responden":
     c_m1, c_m2 = st.columns(2)
@@ -467,4 +438,5 @@ elif menu_pilih == "👥 7. Manajemen User, Periode & Responden":
         npm_hapus = edited[edited["Ceklis"] == True]["NPM"].tolist()
         st.session_state.df_data = st.session_state.df_data[~st.session_state.df_data["NPM"].isin(npm_hapus)]
         st.session_state.df_data.to_csv(CSV_PATH, index=False)
+        st.cache_data.clear()
         st.rerun()
