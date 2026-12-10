@@ -112,6 +112,74 @@ menu_pilih = st.radio("Navigasi Menu Sistem:", menu_opsi, horizontal=True)
 st.divider()
 
 if menu_pilih == "📝 1. Formulir Kuesioner Mahasiswa":
+    # Fitur Cetak Ulang Bukti Pengisian Berdasarkan Input NPM (Selalu Tersedia)
+    with st.expander("🖨️ Cetak Ulang Bukti Sudah Mengisi Formulir Survei (Input NPM -> Download PDF)", expanded=False):
+        st.caption("Jika Anda sudah pernah mengisi kuesioner, masukkan NPM Anda untuk memverifikasi dan mencetak kembali Bukti Sah Pengisian dalam format PDF.")
+        col_ru1, col_ru2 = st.columns([2, 1])
+        npm_reprint = col_ru1.text_input("Masukkan NPM Anda (6–12 digit angka):", max_chars=12, key="inp_npm_reprint_st")
+        if col_ru2.button("🖨️ Cek & Cetak Kembali Bukti PDF", use_container_width=True):
+            if not (npm_reprint.isdigit() and 6 <= len(npm_reprint) <= 12):
+                st.error("⚠️ Format NPM tidak valid! Masukkan 6 hingga 12 digit angka.")
+            else:
+                df_cari_npm = st.session_state.df_data[st.session_state.df_data["NPM"].astype(str) == str(npm_reprint)]
+                if kunci_periode != "SEMUA PERIODE" and not df_cari_npm[df_cari_npm["Periode"] == kunci_periode].empty:
+                    df_cari_npm = df_cari_npm[df_cari_npm["Periode"] == kunci_periode]
+                if df_cari_npm.empty:
+                    st.warning(f"❌ Data pengisian untuk NPM **{npm_reprint}** belum ditemukan. Silakan isi kuesioner di bawah ini.")
+                else:
+                    row_found = df_cari_npm.iloc[0]
+                    kode_reprint = f"SPMI-REPRINT-{datetime.now().strftime('%H%M%S')}"
+                    def buat_pdf_reprint(kb, nv, pv, fv, perv, wv):
+                        def esc(t):
+                            return str(t).encode("ascii", "ignore").decode("ascii").replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
+                        lines_p = [
+                            (745, 13, True, "YAYASAN PENDIDIKAN LEMBAH DEMPO"),
+                            (727, 14, True, "UNIVERSITAS LEMBAH DEMPO (UNILED)"),
+                            (711, 9, False, "LEMBAGA PENJAMINAN MUTU (LPM) - KOTA PAGAR ALAM, SUMATERA SELATAN"),
+                            (678, 12, True, "BUKTI SAH PENGISIAN KUESIONER LAYANAN KEMAHASISWAAN (CETAK ULANG)"),
+                            (663, 9, False, "Dokumen Mutu SPMI: FM-SPMI-UNILED-03.04-REV02"),
+                            (625, 10, True, f"Nomor Registrasi Bukti   : {kb}"),
+                            (605, 10, False, f"Periode Akademik         : {perv}"),
+                            (585, 10, False, f"NPM Mahasiswa            : {nv}"),
+                            (565, 10, False, f"Program Studi            : {pv}"),
+                            (545, 10, False, f"Fakultas                 : {fv}"),
+                            (525, 10, False, f"Waktu Pengiriman Tercatat: {wv}"),
+                            (462, 10, True, "STATUS: TERVERIFIKASI SAH OLEH SISTEM SPMI UNIVERSITAS LEMBAH DEMPO"),
+                            (360, 9, True, f"Kode Validasi Digital: {kb}-{nv}")
+                        ]
+                        stm = "0.118 0.227 0.541 RG 2 w 42 335 511 435 re S\n0.020 0.588 0.412 RG 1 w 55 452 485 26 re S\n"
+                        for yp, sz, bd, tx in lines_p:
+                            stm += f"BT {'/F2' if bd else '/F1'} {sz} Tf 58 {yp} Td ({esc(tx)}) Tj ET\n"
+                        ob = [
+                            "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n",
+                            "2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n",
+                            "3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>\nendobj\n",
+                            f"4 0 obj\n<< /Length {len(stm)} >>\nstream\n{stm}endstream\nendobj\n",
+                            "5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n",
+                            "6 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>\nendobj\n"
+                        ]
+                        ps = "%PDF-1.4\n"
+                        of = [0]
+                        for oi in ob:
+                            of.append(len(ps))
+                            ps += oi
+                        xp = len(ps)
+                        ps += f"xref\n0 {len(ob)+1}\n0000000000 65535 f \n" + "".join([f"{v:010d} 00000 n \n" for v in of[1:]])
+                        ps += f"trailer\n<< /Size {len(ob)+1} /Root 1 0 R >>\nstartxref\n{xp}\n%%EOF"
+                        return ps.encode("latin-1")
+
+                    pdf_reprint_bytes = buat_pdf_reprint(
+                        kode_reprint, row_found["NPM"], row_found["Program Studi"],
+                        row_found["Fakultas"], row_found["Periode"], row_found["Timestamp"]
+                    )
+                    st.success(f"✅ Data NPM **{row_found['NPM']}** ({row_found['Program Studi']}) terverifikasi pada periode **{row_found['Periode']}**!")
+                    st.download_button(
+                        "📥 Unduh Bukti Pengisian Kuesioner (PDF)",
+                        data=pdf_reprint_bytes,
+                        file_name=f"Bukti_Ulang_Kuesioner_UNILED_{row_found['NPM']}.pdf",
+                        mime="application/pdf"
+                    )
+
     status_buka = True if kunci_periode == "SEMUA PERIODE" else (st.session_state.periode_cfg[kunci_periode]["status"] == "DIBUKA")
     if not status_buka:
         st.error(f"🔒 Pengisian kuesioner untuk periode **{kunci_periode}** berstatus **DITUTUP**.")
