@@ -1,0 +1,5 @@
+# Melindungi cadangan data responden agar tidak tertimpa saat push update kode
+data_spmi_uniled_backup_aman.csv
+*.bak.csv
+__pycache__/
+.DS_Store
