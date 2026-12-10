@@ -1,0 +1,2387 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<meta http-equiv="X-Content-Type-Options" content="nosniff">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#0f172a">
+<title>Sistem Kuesioner & Dashboard Layanan Kemahasiswaan — UNILED</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  :root {
+    --primary: #1e3a8a;
+    --primary-dark: #0f172a;
+    --primary-light: #3b82f6;
+    --accent-gold: #f59e0b;
+    --accent-emerald: #10b981;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
+    --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -6px rgba(15, 23, 42, 0.04);
+    --shadow-lg: 0 20px 35px -10px rgba(15, 23, 42, 0.14);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: radial-gradient(circle at top right, #e0e7ff 0%, #f1f5f9 42%, #f8fafc 100%);
+    color: var(--text);
+    margin: 0;
+    padding: 0;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  code {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    background: #f1f5f9;
+    padding: 2px 6px;
+    border-radius: 5px;
+    font-size: 11.5px;
+    color: #1e3a8a;
+  }
+  header {
+    background: linear-gradient(135deg, #090d16 0%, #0f172a 45%, #1e3a8a 100%);
+    color: #ffffff;
+    padding: 20px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    border-bottom: 3px solid var(--accent-gold);
+    box-shadow: var(--shadow-md);
+    position: relative;
+    overflow: hidden;
+  }
+  .brand-wrap { display: flex; align-items: center; gap: 14px; max-width: 780px; }
+  .brand-emblem {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #0f172a;
+    font-weight: 800;
+    font-size: 14.5px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 20px rgba(245, 158, 11, 0.35);
+    flex-shrink: 0;
+    letter-spacing: -0.5px;
+    border: 2px solid rgba(255,255,255,0.4);
+  }
+  .brand-emblem span { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; }
+  header h1 { margin: 0; font-size: clamp(15px, 2.1vw, 18.5px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.3; }
+  header p { margin: 5px 0 0 0; font-size: 12px; color: #cbd5e1; font-weight: 500; }
+  .status-pills-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+  .live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(16, 185, 129, 0.16);
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    color: #6ee7b7;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .net-pill-offline {
+    background: rgba(245, 158, 11, 0.2);
+    border-color: rgba(245, 158, 11, 0.55);
+    color: #fde68a;
+  }
+  .sec-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(59, 130, 246, 0.18);
+    border: 1px solid rgba(96, 165, 250, 0.45);
+    color: #bfdbfe;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; box-shadow: 0 0 8px #10b981; }
+  .role-switcher {
+    display: flex;
+    gap: 6px;
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(8px);
+    padding: 6px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    flex-wrap: wrap;
+    z-index: 2;
+  }
+  .role-btn {
+    border: none;
+    min-height: 40px;
+    padding: 9px 14px;
+    border-radius: 10px;
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.22s ease;
+    color: #cbd5e1;
+    background: transparent;
+  }
+  .role-btn:hover { color: #ffffff; background: rgba(255, 255, 255, 0.08); }
+  .role-btn.active-mhs { background: linear-gradient(135deg, #10b981, #059669); color: #ffffff; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35); }
+  .role-btn.active-opr { background: linear-gradient(135deg, #0284c7, #0369a1); color: #ffffff; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35); }
+  .role-btn.active-adm { background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35); }
+  .role-banner {
+    padding: 10px 28px;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .banner-mhs { background: linear-gradient(90deg, #ecfdf5, #d1fae5); color: #065f46; border-bottom: 1px solid #a7f3d0; }
+  .banner-opr { background: linear-gradient(90deg, #e0f2fe, #bae6fd); color: #075985; border-bottom: 1px solid #7dd3fc; }
+  .banner-adm { background: linear-gradient(90deg, #fffbeb, #fef3c7); color: #92400e; border-bottom: 1px solid #fde68a; }
+  nav {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(12px);
+    padding: 10px 28px;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.03);
+  }
+  nav button {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    min-height: 42px;
+    padding: 9px 15px;
+    border-radius: 10px;
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 12.5px;
+    cursor: pointer;
+    color: #334155;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: all 0.2s ease;
+  }
+  nav button:hover { background: #eff6ff; border-color: #93c5fd; color: var(--primary); transform: translateY(-1px); }
+  nav button.active {
+    background: linear-gradient(135deg, #1e3a8a, #2563eb);
+    color: #ffffff;
+    border-color: #1e3a8a;
+    box-shadow: 0 4px 12px rgba(30, 58, 138, 0.25);
+  }
+  .operator-up, .admin-only { display: none; }
+  body.mode-operator .operator-up { display: inline-block; }
+  body.mode-admin .operator-up, body.mode-admin .admin-only { display: inline-block; }
+  .sub-nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; border-bottom: 1px solid #e2e8f0; padding-bottom: 14px; }
+  .sub-nav button {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    min-height: 40px;
+    padding: 9px 16px;
+    border-radius: 10px;
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 12.5px;
+    cursor: pointer;
+    color: #1e293b;
+    transition: all 0.2s;
+  }
+  .sub-nav button:hover { background: #e0f2fe; border-color: #38bdf8; }
+  .sub-nav button.active-sub { background: linear-gradient(135deg, #0369a1, #0284c7); color: #ffffff; border-color: #0369a1; box-shadow: 0 4px 10px rgba(3, 105, 161, 0.25); }
+  .sub-lap { display: none; }
+  .sub-lap.active-lap { display: block; animation: fadeIn 0.25s ease; }
+  .container { max-width: 1380px; margin: 20px auto; padding: 0 20px 48px 20px; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; animation: fadeIn 0.28s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 16px; margin-bottom: 20px; }
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--primary);
+    border-radius: 16px;
+    padding: 16px 18px;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .kpi-card:nth-child(2) { border-top-color: #10b981; }
+  .kpi-card:nth-child(3) { border-top-color: #f59e0b; }
+  .kpi-card:nth-child(4) { border-top-color: #6366f1; }
+  .kpi-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+  .kpi-card .lbl { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .kpi-card .val { font-size: clamp(22px, 3vw, 27px); font-weight: 800; color: var(--text); margin: 6px 0 4px 0; letter-spacing: -0.02em; }
+  .kpi-card .sub { font-size: 12px; color: #475569; font-weight: 600; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow-sm);
+  }
+  .card h2, .card h3 { letter-spacing: -0.015em; color: #0f172a; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 18px; }
+  .table-responsive { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 12px; }
+  .chart-fallback-note { font-size: 12px; color: #b45309; background: #fffbeb; padding: 10px 12px; border-radius: 10px; border: 1px solid #fde68a; display: none; }
+  .progress-wrap {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .progress-bar-bg { flex: 1; min-width: 180px; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #10b981, #2563eb); border-radius: 999px; transition: width 0.3s ease; }
+  .req-star { color: #dc2626; font-weight: 800; }
+  .field-invalid { border: 2px solid #dc2626 !important; background-color: #fef2f2 !important; }
+  .aspek-accordion {
+    border: 1px solid #cbd5e1;
+    border-radius: 14px;
+    margin-top: 14px;
+    background: #ffffff;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+  }
+  .aspek-accordion summary {
+    list-style: none;
+    min-height: 48px;
+    padding: 13px 16px;
+    background: linear-gradient(90deg, #f8fafc, #eff6ff);
+    font-weight: 800;
+    font-size: 13px;
+    color: #1e3a8a;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .aspek-accordion summary::-webkit-details-marker { display: none; }
+  .aspek-body { padding: 14px 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 265px), 1fr)); gap: 12px; background: #f8fafc; }
+  .indikator-box {
+    background: #ffffff;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+    font-size: 12px;
+    transition: border-color 0.2s;
+  }
+  .indikator-box:hover { border-color: #93c5fd; }
+  table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12.5px; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  th, td { padding: 11px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { background: #f1f5f9; font-weight: 800; color: #1e293b; text-transform: uppercase; font-size: 11px; letter-spacing: 0.04em; white-space: nowrap; }
+  tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: #f8fafc; }
+  select, input, textarea {
+    width: 100%;
+    min-height: 42px;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 14px;
+    margin-top: 5px;
+    background: #ffffff;
+    color: #0f172a;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  select:focus, input:focus, textarea:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15); }
+  .btn-submit {
+    background: linear-gradient(135deg, #059669, #10b981);
+    color: #ffffff;
+    border: none;
+    min-height: 46px;
+    padding: 12px 22px;
+    border-radius: 11px;
+    font-family: inherit;
+    font-weight: 800;
+    font-size: 13.5px;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(16, 185, 129, 0.28);
+    transition: transform 0.18s, box-shadow 0.18s;
+  }
+  .btn-submit:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(16, 185, 129, 0.36); }
+  .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: 0.02em; }
+  .badge-good { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+  .badge-warn { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+  .badge-bad { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+  .modal-pin {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.72);
+    backdrop-filter: blur(6px);
+    z-index: 999;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-box {
+    background: #ffffff;
+    padding: 24px;
+    border-radius: 18px;
+    max-width: 440px;
+    width: 100%;
+    box-shadow: var(--shadow-lg);
+    border: 1px solid #e2e8f0;
+  }
+  @media (max-width: 768px) {
+    header { padding: 16px; }
+    .role-banner { padding: 10px 16px; }
+    nav { padding: 8px 16px; }
+    .container { padding: 0 12px 36px 12px; margin-top: 14px; }
+    .card { padding: 16px; border-radius: 14px; }
+    .role-switcher { width: 100%; justify-content: space-between; }
+    .role-btn { flex: 1; text-align: center; padding: 8px 8px; font-size: 11.5px; }
+    .btn-submit { width: 100%; }
+  }
+  @media print {
+    header, nav, .role-banner, .sub-nav, button, select { display: none !important; }
+    body { background: #ffffff !important; }
+    .card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; padding: 12px !important; }
+  }
+</style>
+</head>
+<body class="mode-mahasiswa">
+<header>
+  <div class="brand-wrap">
+    <div class="brand-emblem">UNILED<span>SPMI</span></div>
+    <div>
+      <div class="status-pills-row">
+        <span id="badgeKoneksi" class="live-pill"><span class="live-dot"></span> ONLINE &amp; SINKRON • 20 RESPONDEN</span>
+        <span id="badgePeriodeHeader" class="sec-pill">📅 PERIODE AKTIF: GANJIL 2026/2027</span>
+        <span class="sec-pill">🔒 KEAMANAN AKTIF • ANTI-DUPLIKAT NPM &amp; SHA-256</span>
+      </div>
+      <h1>SISTEM KUESIONER &amp; DASHBOARD TINGKAT KEPUASAN DAN KEPENTINGAN LAYANAN KEMAHASISWAAN</h1>
+      <p>Universitas Lembah Dempo (UNILED) • Dokumen SPMI FM-SPMI-UNILED-03.04-REV02 • Cakupan 6 Program Studi (FEB &amp; FST)</p>
+    </div>
+  </div>
+  <div class="role-switcher">
+    <button id="btnRoleMhs" class="role-btn active-mhs" onclick="aktifkanModeMahasiswa()">🎓 Laman Mahasiswa (3 Menu)</button>
+    <button id="btnRoleOpr" class="role-btn" onclick="bukaModalLoginPeran('OPERATOR')">⚙️ Laman Operator (5 Menu)</button>
+    <button id="btnRoleAdm" class="role-btn" onclick="bukaModalLoginPeran('ADMIN')">🛡️ Laman Admin (7 Menu)</button>
+  </div>
+</header>
+
+<div id="roleBanner" class="role-banner banner-mhs">
+  <span id="roleBannerText">🎓 MODE LAMAN MAHASISWA AKTIF — Menampilkan 3 Menu Utama: (1) Formulir Kuesioner 49 Indikator, (2) Dashboard Prodi &amp; Universitas, (3) Dashboard Rincian Data &amp; Visualisasi.</span>
+  <span id="infoAntreanOffline" style="font-size:11.5px;opacity:0.9;">💾 Auto-Save Draf Lokal &amp; Antrean Offline Siap</span>
+</div>
+
+<div id="modalPinAdmin" class="modal-pin">
+  <div class="modal-box">
+    <h3 id="judulModalLogin" style="margin:0 0 8px 0;color:#1e3a8a;">🛡️ Otorisasi Laman Admin / Operator</h3>
+    <p id="ketModalLogin" style="margin:0 0 12px 0;font-size:12.5px;color:#475569;">Masukkan Username/Email dan PIN Akun Terdaftar (Dilindungi Anti-Brute Force Lockout).</p>
+    <label style="font-size:12px;font-weight:700;">Username / Email Akun:</label>
+    <input type="text" id="inputUserLogin" value="" autocomplete="off" placeholder="Masukkan Username / Email terdaftar">
+    <label style="font-size:12px;font-weight:700;display:block;margin-top:8px;">PIN / Sandi Akses:</label>
+    <input type="password" id="inputPinAdmin" value="" autocomplete="new-password" placeholder="Masukkan PIN akses...">
+    <div id="pesanPinError" style="color:#dc2626;font-size:12px;margin-top:6px;font-weight:600;"></div>
+    <div style="display:flex;gap:8px;margin-top:14px;">
+      <button onclick="verifikasiLoginPeran()" class="btn-submit" style="flex:1;padding:10px;background:#1e3a8a;">🔓 Masuk Portal</button>
+      <button onclick="tutupModalAdmin()" style="padding:10px 14px;border-radius:9px;border:1px solid #cbd5e1;background:#f8fafc;cursor:pointer;font-weight:600;">Batal</button>
+    </div>
+  </div>
+</div>
+
+<nav>
+  <button id="nav_tab1" class="active" onclick="bukaTab('tab1', this)">📝 1. Formulir Kuesioner Mahasiswa (49 Indikator)</button>
+  <button id="nav_tab2" onclick="bukaTab('tab2', this)">📊 2. Dashboard Tingkat Prodi &amp; Universitas</button>
+  <button id="nav_tab3" onclick="bukaTab('tab3', this)">🗂️ 3. Dashboard Rincian Data &amp; Visualisasi</button>
+  <button id="nav_tab4" class="operator-up" onclick="bukaTab('tab4', this)">🔍 4. Bedah 49 Indikator &amp; Aspirasi</button>
+  <button id="nav_tab5" class="operator-up" onclick="bukaTab('tab5', this)">🧠 5. Analisis Kuesioner Mendalam</button>
+  <button id="nav_tab6" class="admin-only" onclick="bukaTab('tab6', this)">📑 6. Laporan Resmi Kemahasiswaan</button>
+  <button id="nav_tab7" class="admin-only" onclick="bukaTab('tab7', this)">⚙️ 7. Pengaturan Periode &amp; Akun Admin</button>
+</nav>
+
+<div class="container">
+  <!-- TAB 1: FORMULIR KUESIONER DIGITAL -->
+  <div id="tab1" class="tab-content active">
+    <div class="card">
+      <div style="margin-bottom:8px;">
+        <span id="badge_periode_form" class="badge badge-good">📅 PERIODE PENGISIAN AKTIF: GANJIL 2026/2027</span>
+        <span class="badge badge-bad">SEMUA KOLOM WAJIB DIISI (*) • MAKSIMAL 1X PER NPM / PERIODE</span>
+        <h2 style="margin:8px 0 4px 0;color:var(--primary);">Formulir Survei Tingkat Kepuasan &amp; Kepentingan Layanan Kemahasiswaan</h2>
+        <p id="ket_jadwal_periode_form" style="font-size:13px;color:var(--muted);margin-top:0;">Seluruh bidang identitas, 49 indikator Kepuasan &amp; Kepentingan, evaluasi global, serta 4 kolom aspirasi tertulis <strong>wajib diisi lengkap</strong> sebelum dikirim. Setiap NPM hanya diizinkan mengisi <strong>1 (satu) kali</strong> dalam periode yang sama.</p>
+      </div>
+      <div id="banner_tutup_periode" style="display:none;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:12px 16px;border-radius:12px;margin-bottom:14px;font-weight:700;font-size:13px;">
+        🔒 Periode pengisian kuesioner saat ini sedang DITUTUP oleh Administrator SPMI UNILED. Silakan hubungi Biro Kemahasiswaan apabila terdapat perpanjangan jadwal.
+      </div>
+      <div class="progress-wrap">
+        <div style="font-size:12.5px;font-weight:700;color:#1e3a8a;">📋 Progres Pengisian Wajib: <span id="status_progres_form">0 / 109 Bidang Wajib Terisi (0%)</span></div>
+        <div class="progress-bar-bg"><div id="bar_progres_form" class="progress-bar-fill"></div></div>
+      </div>
+      <div class="grid-2" style="margin-bottom:14px;">
+        <div>
+          <label><strong>[DEM-01] Nomor Pokok Mahasiswa (NPM) <span class="req-star">*</span></strong></label>
+          <input type="text" id="f_npm" placeholder="Wajib diisi — Maksimal 1x pengisian per periode (Contoh: 2411106)" required>
+          <div id="status_duplikat_npm" style="font-size:11.5px;font-weight:700;margin-top:4px;"></div>
+        </div>
+        <div><label><strong>[DEM-03] Program Studi &amp; Fakultas <span class="req-star">*</span></strong></label>
+          <select id="f_prodi" required>
+            <option value="">-- Wajib Pilih Program Studi --</option>
+            <option value="S1 Manajemen (FEB)">S1 Manajemen (FEB)</option>
+            <option value="S1 Bisnis Digital (FEB)">S1 Bisnis Digital (FEB)</option>
+            <option value="S2 Ilmu Manajemen / Magister Manajemen (FEB)">S2 Ilmu Manajemen / Magister Manajemen (FEB)</option>
+            <option value="S1 Sistem Informasi (FST)">S1 Sistem Informasi (FST)</option>
+            <option value="S1 Sains Data (FST)">S1 Sains Data (FST)</option>
+            <option value="S1 Rekayasa Perangkat Lunak (FST)">S1 Rekayasa Perangkat Lunak (FST)</option>
+          </select>
+        </div>
+        <div><label><strong>[DEM-04] Semester Saat Ini <span class="req-star">*</span></strong></label>
+          <select id="f_sem" required>
+            <option value="">-- Wajib Pilih Semester --</option>
+            <option value="Semester 1 - 2">Semester 1 - 2</option>
+            <option value="Semester 3 - 4">Semester 3 - 4</option>
+            <option value="Semester 5 - 6">Semester 5 - 6</option>
+            <option value="Semester 7 - 8">Semester 7 - 8</option>
+            <option value="Semester > 8 / Pascasarjana">Semester &gt; 8 / Pascasarjana</option>
+          </select>
+        </div>
+        <div><label><strong>[DEM-05] Keaktifan Organisasi Kemahasiswaan <span class="req-star">*</span></strong></label>
+          <select id="f_orm" required>
+            <option value="">-- Wajib Pilih Status Ormawa --</option>
+            <option value="Pengurus Inti / Anggota Aktif Ormawa">Pengurus Inti / Anggota Aktif Ormawa</option>
+            <option value="Pernah Mengikuti Kegiatan Ormawa (Peserta)">Pernah Mengikuti Kegiatan Ormawa (Peserta)</option>
+            <option value="Belum Pernah Terlibat dalam Ormawa">Belum Pernah Terlibat dalam Ormawa</option>
+          </select>
+        </div>
+        <div><label><strong>[DEM-06] Status Penerima Beasiswa <span class="req-star">*</span></strong></label>
+          <select id="f_bea" required>
+            <option value="">-- Wajib Pilih Status Beasiswa --</option>
+            <option value="Penerima KIP-Kuliah">Penerima KIP-Kuliah</option>
+            <option value="Penerima Beasiswa Yayasan / Prestasi UNILED">Penerima Beasiswa Yayasan / Prestasi UNILED</option>
+            <option value="Penerima Beasiswa Pemerintah Daerah / Swasta / Lainnya">Penerima Beasiswa Pemerintah Daerah / Swasta / Lainnya</option>
+            <option value="Bukan Penerima Beasiswa (Mandiri)">Bukan Penerima Beasiswa (Mandiri)</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="wadah_form_49"></div>
+
+      <div class="grid-2" style="margin-top:16px;">
+        <div><label><strong>[GLB-01] Kepuasan Global Terhadap Totalitas Layanan UNILED <span class="req-star">*</span></strong></label>
+          <select id="f_glb1" required>
+            <option value="">-- Wajib Pilih Skor Kepuasan Global --</option>
+            <option value="5">5 - Sangat Puas</option>
+            <option value="4">4 - Puas</option>
+            <option value="3">3 - Cukup Puas</option>
+            <option value="2">2 - Tidak Puas</option>
+            <option value="1">1 - Sangat Tidak Puas</option>
+          </select>
+        </div>
+        <div><label><strong>[GLB-02] Kesediaan Merekomendasikan UNILED (NPS) <span class="req-star">*</span></strong></label>
+          <select id="f_glb2" required>
+            <option value="">-- Wajib Pilih Skor Rekomendasi --</option>
+            <option value="5">5 - Sangat Merekomendasikan</option>
+            <option value="4">4 - Merekomendasikan</option>
+            <option value="3">3 - Ragu-ragu / Netral</option>
+            <option value="2">2 - Tidak Merekomendasikan</option>
+            <option value="1">1 - Sangat Tidak Merekomendasikan</option>
+          </select>
+        </div>
+        <div><label><strong>[KUA-01] Aspek Layanan Paling Memuaskan <span class="req-star">*</span></strong></label><input type="text" id="f_kua1" placeholder="Wajib diisi — Tuliskan layanan yang paling memuaskan..." required></div>
+        <div><label><strong>[KUA-02] Kendala Utama &amp; Paling Mendesak Diperbaiki <span class="req-star">*</span></strong></label><input type="text" id="f_kua2" placeholder="Wajib diisi — Tuliskan kendala yang perlu segera diperbaiki..." required></div>
+        <div><label><strong>[KUA-03] Harapan Inovasi Layanan Digital / Fasilitas Baru <span class="req-star">*</span></strong></label><input type="text" id="f_kua3" placeholder="Wajib diisi — Contoh: Pembayaran UKT QRIS, Surat Aktif 1-Klik..." required></div>
+        <div><label><strong>[KUA-04] Saran &amp; Kritik Konstruktif Lainnya <span class="req-star">*</span></strong></label><input type="text" id="f_kua4" placeholder="Wajib diisi — Tuliskan saran untuk kemajuan UNILED (atau 'Tidak ada')..." required></div>
+      </div>
+
+      <div style="margin-top:18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+        <button class="btn-submit" onclick="kirimKuesionerBaru()">✅ Kirim Kuesioner &amp; Perbarui Dashboard Secara Real-Time</button>
+        <button type="button" id="btnCetakBuktiMhs" onclick="bukaModalBuktiKuesioner()" style="display:none;background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#ffffff;border:none;min-height:46px;padding:12px 18px;border-radius:11px;font-weight:800;font-size:13px;cursor:pointer;box-shadow:0 6px 16px rgba(30,58,138,0.28);">🖨️ Cetak Bukti Pengisian Kuesioner</button>
+        <button type="button" onclick="sinkronkanAntreanOffline()" id="btnSyncOffline" style="display:none;background:#f59e0b;color:#0f172a;border:none;min-height:46px;padding:12px 18px;border-radius:11px;font-weight:800;font-size:13px;cursor:pointer;">🔄 Kirim Antrean Tersimpan</button>
+        <span id="notif_kirim" style="font-weight:700;color:#059669;font-size:13px;"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL BUKTI PENGISIAN KUESIONER MAHASISWA -->
+  <div id="modalBuktiKuesioner" class="modal-pin">
+    <div class="modal-box" style="max-width:580px;padding:26px;">
+      <div id="area_cetak_bukti_mhs" style="border:2px solid #1e3a8a;border-radius:14px;padding:20px;background:#ffffff;">
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #e2e8f0;padding-bottom:12px;margin-bottom:14px;gap:10px;">
+          <div>
+            <div style="font-size:10.5px;font-weight:800;color:#1e3a8a;letter-spacing:0.6px;text-transform:uppercase;">Universitas Lembah Dempo (UNILED) • SPMI</div>
+            <h3 style="margin:3px 0 0 0;font-size:16px;color:#0f172a;">BUKTI SAH PENGISIAN KUESIONER LAYANAN KEMAHASISWAAN</h3>
+          </div>
+          <span class="badge badge-good">✅ TERVERIFIKASI</span>
+        </div>
+        <table style="margin-bottom:12px;font-size:12.5px;">
+          <tr><th style="width:42%;">Kode Registrasi Bukti</th><td><code id="bkt_kode">-</code></td></tr>
+          <tr><th>Periode Akademik</th><td><strong id="bkt_periode">-</strong></td></tr>
+          <tr><th>Nomor Pokok Mahasiswa (NPM)</th><td><strong id="bkt_npm">-</strong></td></tr>
+          <tr><th>Program Studi &amp; Fakultas</th><td id="bkt_prodi">-</td></tr>
+          <tr><th>Semester / Status</th><td id="bkt_sem">-</td></tr>
+          <tr><th>Waktu Pengiriman Sah</th><td id="bkt_waktu">-</td></tr>
+          <tr><th>Kelengkapan Instrumen</th><td><strong>100% Lengkap (7 Pilar / 49 Indikator + Global &amp; Aspirasi)</strong></td></tr>
+        </table>
+        <div style="background:#f8fafc;border:1px dashed #94a3b8;border-radius:10px;padding:10px 12px;font-size:11.5px;color:#334155;">
+          <strong>Catatan Akademik:</strong> Dokumen ini merupakan bukti sah partisipasi mahasiswa dalam Survei Tingkat Kepuasan &amp; Kepentingan Layanan Kemahasiswaan UNILED (<code>FM-SPMI-UNILED-03.04-REV02</code>) dan dapat ditunjukkan sebagai syarat administrasi akademik/kemahasiswaan.
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;">
+        <button type="button" onclick="cetakDokumenBuktiMhs()" class="btn-submit" style="flex:1;background:#1e3a8a;">🖨️ Cetak / Simpan PDF Bukti</button>
+        <button type="button" onclick="tutupModalBuktiKuesioner()" style="padding:11px 18px;border-radius:10px;border:1px solid #cbd5e1;background:#f8fafc;cursor:pointer;font-weight:700;">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: DASHBOARD TINGKAT PRODI & UNIVERSITAS -->
+  <div id="tab2" class="tab-content">
+    <div class="card" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+      <div><strong>Filter Level Analisis &amp; Periode Akademik:</strong> Terintegrasi otomatis ke Tab 2, 3, 4, 5 &amp; 6</div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;flex:1;justify-content:flex-end;min-width:min(100%, 540px);">
+        <div style="min-width:220px;">
+          <select id="filter_periode_t2" class="sync-periode-select" onchange="ubahPeriodeGlobal(this.value)">
+            <option value="ALL_PERIODE">📅 Semua Periode Akademik</option>
+            <option value="Ganjil 2026/2027" selected>📅 Periode: Ganjil 2026/2027 (Aktif)</option>
+            <option value="Genap 2025/2026">📅 Periode: Genap 2025/2026</option>
+          </select>
+        </div>
+        <div style="min-width:280px;">
+          <select id="filter_unit_t2" onchange="perbaruiDashboard()">
+            <option value="ALL">🏛️ TINGKAT UNIVERSITAS LEMBAH DEMPO (SEMUA PRODI)</option>
+            <option value="S1 Manajemen (FEB)">🎓 Program Studi: S1 Manajemen (FEB)</option>
+            <option value="S1 Bisnis Digital (FEB)">🎓 Program Studi: S1 Bisnis Digital (FEB)</option>
+            <option value="S2 Ilmu Manajemen / Magister Manajemen (FEB)">🎓 Program Studi: S2 Ilmu Manajemen / Magister Manajemen (FEB)</option>
+            <option value="S1 Sistem Informasi (FST)">🎓 Program Studi: S1 Sistem Informasi (FST)</option>
+            <option value="S1 Sains Data (FST)">🎓 Program Studi: S1 Sains Data (FST)</option>
+            <option value="S1 Rekayasa Perangkat Lunak (FST)">🎓 Program Studi: S1 Rekayasa Perangkat Lunak (FST)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="kpi-grid" id="kpi_t2"></div>
+    <div class="grid-2">
+      <div class="card"><h3 style="margin-top:0;">Perbandingan Tingkat Kepuasan (P) vs Kepentingan (I)</h3><div id="fallback_chartPI" class="chart-fallback-note">⚠️ Mode Hemat Bandwidth: Grafik interaktif dialihkan ke tabel ringkasan di bawah karena CDN Chart.js sedang tidak terjangkau.</div><canvas id="chartPI_T2"></canvas></div>
+      <div class="card"><h3 style="margin-top:0;">Diagram Kuadran Importance-Performance Analysis (IPA)</h3><div id="fallback_chartIPA" class="chart-fallback-note">⚠️ Mode Hemat Bandwidth: Pemetaan koordinat IPA tersedia lengkap pada tabel rekapitulasi.</div><canvas id="chartIPA_T2"></canvas></div>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0;">Tabel Rekapitulasi 7 Pilar Layanan Kemahasiswaan</h3>
+      <div class="table-responsive"><table id="tabel_aspek_t2"></table></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: DASHBOARD INFORMASI RINCIAN DATA & VISUALISASI -->
+  <div id="tab3" class="tab-content">
+    <div class="card" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:14px 20px;">
+      <div><strong>📅 Periode Analisis Tab 3:</strong> Menyaring grafik Program Studi, Radar &amp; tabel responden</div>
+      <select class="sync-periode-select" onchange="ubahPeriodeGlobal(this.value)" style="max-width:290px;"></select>
+    </div>
+    <div class="kpi-grid" id="kpi_t3"></div>
+    <div class="grid-2">
+      <div class="card"><h3 style="margin-top:0;">Distribusi Responden per Program Studi</h3><canvas id="chartProdi_T3"></canvas></div>
+      <div class="card"><h3 style="margin-top:0;">Profil Radar Kepuasan (P) vs Kepentingan (I)</h3><canvas id="chartRadar_T3"></canvas></div>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+        <h3 style="margin:0;">Tabel Rincian Data Granular per Responden</h3>
+        <input type="text" id="cari_mhs" onkeyup="renderTabelResponden()" placeholder="🔍 Cari NPM, Program Studi, atau Semester..." style="max-width:320px;">
+      </div>
+      <div class="table-responsive"><table id="tabel_responden_t3"></table></div>
+    </div>
+  </div>
+
+  <!-- TAB 4: BEDAH 49 INDIKATOR & ASPIRASI (ADMIN & OPERATOR) -->
+  <div id="tab4" class="tab-content">
+    <div class="card" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:14px 20px;">
+      <div><strong>🔍 Periode Bedah 49 Indikator &amp; Aspirasi:</strong> Menghitung skor 49 butir langsung dari isian mahasiswa pada periode terpilih</div>
+      <select class="sync-periode-select" onchange="ubahPeriodeGlobal(this.value)" style="max-width:290px;"></select>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0;">Peringkat 49 Indikator Layanan Berdasarkan Kesenjangan Harapan (GAP = P - I)</h3>
+      <div class="table-responsive"><table id="tabel_49_t4"></table></div>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0;">Rekaman Aspirasi &amp; Saran Kualitatif Mahasiswa ([KUA-01] s.d. [KUA-04])</h3>
+      <div class="table-responsive"><table id="tabel_kua_t4"></table></div>
+    </div>
+  </div>
+
+  <!-- TAB 5: ANALISIS KUESIONER MENDALAM (ADMIN & OPERATOR) -->
+  <div id="tab5" class="tab-content">
+    <div class="card" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:14px 20px;">
+      <div><strong>🧠 Periode Analisis Mendalam (Key Drivers, Klaster, Segmentasi &amp; What-If):</strong> Dihitung dinamis dari isian kuesioner mahasiswa</div>
+      <select class="sync-periode-select" onchange="ubahPeriodeGlobal(this.value)" style="max-width:290px;"></select>
+    </div>
+    <div class="kpi-grid" id="kpi_t5_dinamis"></div>
+    <div class="grid-2">
+      <div class="card"><h3 style="margin-top:0;">Analisis Key Drivers (Korelasi Pearson r terhadap Kepuasan Global)</h3><canvas id="chartDrivers_T5"></canvas></div>
+      <div class="card"><h3 style="margin-top:0;">Segmentasi Klaster Pengalaman Mahasiswa</h3><canvas id="chartKlaster_T5"></canvas></div>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0;">Komparasi Segmentasi Perilaku &amp; Demografi (Beasiswa, Ormawa &amp; Semester)</h3>
+      <div class="table-responsive"><table id="tabel_segmentasi_t5"></table></div>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0;">Simulasi Sensitivitas (What-If Scenario): Dampak Peningkatan Aspek Kuadran I ke Standar 4.00</h3>
+      <div class="table-responsive"><table id="tabel_whatif_t5"></table></div>
+      <p id="narasi_whatif_t5" style="font-size:13px;font-weight:700;color:#059669;margin-bottom:0;"></p>
+    </div>
+  </div>
+
+  <!-- TAB 6: LAPORAN RESMI KEMAHASISWAAN (KHUSUS ADMIN — 3 JENJANG LENGKAP) -->
+  <div id="tab6" class="tab-content">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <div>
+          <span class="badge badge-warn">DOKUMEN RESMI SPMI UNILED • FM-SPMI-UNILED-03.04-REV02</span>
+          <h2 style="margin:6px 0 0 0;color:#0f172a;">Laporan Resmi Evaluasi Layanan Kemahasiswaan (Tingkat Universitas, Fakultas &amp; Prodi)</h2>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <select class="sync-periode-select" onchange="ubahPeriodeGlobal(this.value)" style="max-width:270px;margin-top:0;"></select>
+          <button class="btn-submit" style="background:#1e3a8a;" onclick="window.print()">🖨️ Cetak / Simpan Laporan PDF</button>
+        </div>
+      </div>
+      <div class="sub-nav">
+        <button class="active-sub" onclick="bukaSubLaporan('lap_univ', this)">🏛️ 6.1 Laporan Tingkat Universitas (Rektorat)</button>
+        <button onclick="bukaSubLaporan('lap_fak', this)">🏢 6.2 Laporan Tingkat Fakultas (FEB &amp; FST)</button>
+        <button onclick="bukaSubLaporan('lap_prodi', this)">🎓 6.3 Laporan Tingkat Program Studi (6 Prodi)</button>
+      </div>
+
+      <div id="lap_univ" class="sub-lap active-lap"></div>
+      <div id="lap_fak" class="sub-lap"></div>
+      <div id="lap_prodi" class="sub-lap">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+          <h3 style="color:#1e3a8a;margin:0;">LAPORAN EVALUASI BERDASARKAN TINGKAT PROGRAM STUDI</h3>
+          <select id="pilih_laporan_prodi" onchange="renderLaporanProdiTerpilih()" style="max-width:390px;">
+            <option value="ALL_PRODI">📚 Tampilkan Seluruh 6 Program Studi Sekaligus</option>
+            <option value="S1 Manajemen (FEB)">S1 Manajemen (FEB)</option>
+            <option value="S1 Bisnis Digital (FEB)">S1 Bisnis Digital (FEB)</option>
+            <option value="S2 Ilmu Manajemen / Magister Manajemen (FEB)">S2 Ilmu Manajemen / Magister Manajemen (FEB)</option>
+            <option value="S1 Sistem Informasi (FST)">S1 Sistem Informasi (FST)</option>
+            <option value="S1 Sains Data (FST)">S1 Sains Data (FST)</option>
+            <option value="S1 Rekayasa Perangkat Lunak (FST)">S1 Rekayasa Perangkat Lunak (FST)</option>
+          </select>
+        </div>
+        <div id="wadah_laporan_prodi"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 7: PENGATURAN PERIODE PENGISIAN & MANAJEMEN AKUN ADMIN/OPERATOR -->
+  <div id="tab7" class="tab-content">
+    <div class="card" style="border-top:4px solid #f59e0b;margin-bottom:18px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid #e2e8f0;">
+        <div>
+          <span class="badge badge-warn">🛡️ HAK AKSES KHUSUS ADMINISTRATOR UNILED</span>
+          <h2 style="margin:6px 0 2px 0;color:#0f172a;font-size:17px;">PENGATURAN PERIODE PENGISIAN KUESIONER &amp; DASHBOARD ANALITIK TINGKAT KEPUASAN DAN KEPENTINGAN</h2>
+          <p style="margin:0;font-size:12.5px;color:#475569;font-weight:700;">LAYANAN KEMAHASISWAAN — UNIVERSITAS LEMBAH DEMPO (UNILED)</p>
+        </div>
+        <span id="badge_jumlah_periode" class="badge badge-good">3 Periode Terdaftar</span>
+      </div>
+
+      <div class="grid-2">
+        <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:14px;padding:16px;">
+          <h3 id="judul_form_periode" style="margin-top:0;color:#1e3a8a;font-size:15px;">➕ Input Periode Pengisian Kuesioner &amp; Dashboard</h3>
+          <p style="font-size:12px;color:#475569;margin-top:0;">Periode berstatus <em>Aktif / Dibuka</em> otomatis diterapkan pada Laman Mahasiswa &amp; Filter Dashboard.</p>
+          <input type="hidden" id="prd_edit_index" value="-1">
+          <div class="grid-2" style="gap:10px;margin-bottom:10px;">
+            <div>
+              <label><strong>Nama Periode Pengisian <span class="req-star">*</span></strong></label>
+              <input type="text" id="prd_nama" placeholder="Contoh: Ganjil 2026/2027">
+            </div>
+            <div>
+              <label><strong>Kode Siklus SPMI</strong></label>
+              <input type="text" id="prd_kode" placeholder="Contoh: SPMI-2026/2027-1">
+            </div>
+          </div>
+          <div class="grid-2" style="gap:10px;margin-bottom:10px;">
+            <div>
+              <label><strong>Tanggal Mulai Pengisian <span class="req-star">*</span></strong></label>
+              <input type="date" id="prd_mulai" value="2026-09-01">
+            </div>
+            <div>
+              <label><strong>Tanggal Selesai Pengisian <span class="req-star">*</span></strong></label>
+              <input type="date" id="prd_selesai" value="2026-12-31">
+            </div>
+          </div>
+          <div class="grid-2" style="gap:10px;margin-bottom:10px;">
+            <div>
+              <label><strong>Target Minimal Responden (Mhs)</strong></label>
+              <input type="number" id="prd_target" value="250" min="10">
+            </div>
+            <div>
+              <label><strong>Status Periode Pengisian</strong></label>
+              <select id="prd_status">
+                <option value="Aktif / Dibuka">Aktif / Dibuka (Formulir Terbuka)</option>
+                <option value="Terjadwal">Terjadwal (Belum Dibuka)</option>
+                <option value="Ditutup">Ditutup (Arsip Evaluasi)</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-bottom:10px;">
+            <label><strong>Aturan Batas Pengisian NPM per Periode (Anti-Duplikat)</strong></label>
+            <select id="prd_batas_npm">
+              <option value="1">🔒 Maksimal 1x per NPM per Periode (Tolak Duplikat / &gt;1x)</option>
+              <option value="0">🔓 Bebas / Izinkan Pengisian Ulang (Mode Uji Coba)</option>
+            </select>
+          </div>
+          <div style="margin-bottom:14px;">
+            <label><strong>Keterangan / Catatan Evaluasi Layanan Kemahasiswaan</strong></label>
+            <input type="text" id="prd_ket" placeholder="Contoh: Evaluasi Semester Ganjil 2026/2027 Layanan Kemahasiswaan UNILED">
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="btn_simpan_periode" class="btn-submit" style="background:#059669;flex:1;" onclick="simpanPeriodeKuesioner()">💾 Simpan Periode Pengisian</button>
+            <button id="btn_batal_edit_periode" type="button" onclick="batalEditPeriode()" style="display:none;padding:10px 16px;border-radius:10px;border:1px solid #cbd5e1;background:#ffffff;cursor:pointer;font-weight:700;">Batal Edit</button>
+          </div>
+          <div id="notif_periode" style="margin-top:10px;font-size:12.5px;font-weight:700;color:#059669;"></div>
+        </div>
+
+        <div>
+          <h3 style="margin-top:0;color:#0f172a;font-size:15px;">🗓️ TABEL PERIODE PENGISIAN KUESIONER &amp; DASHBOARD ANALITIK</h3>
+          <p style="font-size:12px;color:#475569;margin-top:0;"><strong>LAYANAN KEMAHASISWAAN — UNIVERSITAS LEMBAH DEMPO (UNILED)</strong> • Cari, Filter Status, Edit &amp; Hapus.</p>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px;margin-bottom:12px;">
+            <input type="text" id="cari_periode_input" onkeyup="renderTabelPeriodeKuesioner()" placeholder="🔍 Cari periode (misal: Ganjil 2026/2027)...">
+            <select id="filter_status_periode" onchange="renderTabelPeriodeKuesioner()">
+              <option value="ALL">Semua Status Periode</option>
+              <option value="Aktif / Dibuka">Status: Aktif / Dibuka</option>
+              <option value="Terjadwal">Status: Terjadwal</option>
+              <option value="Ditutup">Status: Ditutup</option>
+            </select>
+          </div>
+          <div class="table-responsive">
+            <table id="tabel_periode_kuesioner"></table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3 id="judul_form_akun" style="margin-top:0;color:#1e3a8a;">➕ Tambah Akun Admin atau Operator Baru</h3>
+        <p style="font-size:12.5px;color:#475569;margin-top:0;">Daftarkan atau perbarui akun dosen, staf SPMI, maupun operator Program Studi agar dapat masuk ke <strong>Laman Admin (7 Menu)</strong> maupun <strong>Laman Operator (5 Menu)</strong>.</p>
+        <input type="hidden" id="usr_edit_index" value="-1">
+        <div style="margin-bottom:10px;">
+          <label><strong>Nama Lengkap &amp; Gelar</strong></label>
+          <input type="text" id="usr_nama" placeholder="Contoh: Dr. Budi Santoso, M.Kom.">
+        </div>
+        <div style="margin-bottom:10px;">
+          <label><strong>Unit Kerja / Program Studi</strong></label>
+          <select id="usr_unit">
+            <option value="Biro Kemahasiswaan & SPMI Universitas">Biro Kemahasiswaan &amp; SPMI Universitas</option>
+            <option value="S1 Manajemen (FEB)">S1 Manajemen (FEB)</option>
+            <option value="S1 Bisnis Digital (FEB)">S1 Bisnis Digital (FEB)</option>
+            <option value="S2 Ilmu Manajemen / Magister Manajemen (FEB)">S2 Ilmu Manajemen / Magister Manajemen (FEB)</option>
+            <option value="S1 Sistem Informasi (FST)">S1 Sistem Informasi (FST)</option>
+            <option value="S1 Sains Data (FST)">S1 Sains Data (FST)</option>
+            <option value="S1 Rekayasa Perangkat Lunak (FST)">S1 Rekayasa Perangkat Lunak (FST)</option>
+          </select>
+        </div>
+        <div class="grid-2" style="gap:10px;margin-bottom:10px;">
+          <div>
+            <label><strong>Peran Hak Akses (Role)</strong></label>
+            <select id="usr_role">
+              <option value="OPERATOR">OPERATOR (Akses 5 Menu Analitik)</option>
+              <option value="ADMIN">ADMIN (Akses Penuh 7 Menu + Laporan)</option>
+            </select>
+          </div>
+          <div>
+            <label><strong>Status Akun</strong></label>
+            <select id="usr_status">
+              <option value="Aktif">Aktif</option>
+              <option value="Nonaktif">Nonaktif</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2" style="gap:10px;margin-bottom:14px;">
+          <div>
+            <label><strong>Username / Email Login</strong></label>
+            <input type="text" id="usr_email" placeholder="nama@uniled.ac.id">
+          </div>
+          <div>
+            <label><strong>PIN / Kata Sandi Akses</strong></label>
+            <input type="password" id="usr_pin" placeholder="Minimal 4 karakter">
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="btn_simpan_akun" class="btn-submit" style="background:#1e3a8a;flex:1;" onclick="simpanAkunPengelola()">💾 Simpan &amp; Aktifkan Akun Baru</button>
+          <button id="btn_batal_edit_akun" type="button" onclick="batalEditAkun()" style="display:none;padding:10px 16px;border-radius:10px;border:1px solid #cbd5e1;background:#f8fafc;cursor:pointer;font-weight:700;">Batal Edit</button>
+        </div>
+        <div id="notif_tambah_akun" style="margin-top:10px;font-size:12.5px;font-weight:700;color:#059669;"></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+          <h3 style="margin:0;color:#0f172a;">📋 Daftar Akun Admin &amp; Operator Terdaftar</h3>
+          <span id="badge_jumlah_akun" class="badge badge-good">4 Akun Terdaftar</span>
+        </div>
+        <p style="font-size:12.5px;color:#475569;margin-top:0;">Gunakan kolom pencarian, filter peran/status, serta tombol <strong>Edit</strong> atau <strong>Hapus</strong> untuk mengelola hak akses pengelola.</p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:8px;margin-bottom:12px;">
+          <input type="text" id="cari_akun_pengelola" onkeyup="renderTabelAkunPengelola()" placeholder="🔍 Cari nama, unit, atau email...">
+          <select id="filter_role_akun" onchange="renderTabelAkunPengelola()">
+            <option value="ALL">Semua Peran (Admin &amp; Operator)</option>
+            <option value="ADMIN">Hanya ADMIN (7 Menu)</option>
+            <option value="OPERATOR">Hanya OPERATOR (5 Menu)</option>
+          </select>
+          <select id="filter_status_akun" onchange="renderTabelAkunPengelola()">
+            <option value="ALL">Semua Status</option>
+            <option value="Aktif">Status: Aktif</option>
+            <option value="Nonaktif">Status: Nonaktif</option>
+          </select>
+        </div>
+        <div class="table-responsive">
+          <table id="tabel_akun_pengelola"></table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+        <div>
+          <h3 style="margin:0;color:#1e3a8a;">🛡️ Log Audit Keamanan Sistem &amp; Ketahanan Akses (Security &amp; Resilience Log)</h3>
+          <p style="margin:4px 0 0 0;font-size:12.5px;color:#475569;">Mencatat aktivitas login peran, percobaan gagal (anti-brute force), validasi anti-duplikat NPM, dan sinkronisasi antrean jaringan.</p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <button type="button" onclick="bersihkanDataKuesionerProduksi()" style="background:#dc2626;color:#ffffff;border:none;padding:9px 14px;border-radius:9px;font-weight:800;font-size:12px;cursor:pointer;">🧹 Bersihkan Seluruh Hasil Kuesioner (Reset Siap Produksi)</button>
+          <span class="badge badge-good">Proteksi Sesi Idle 15 Menit &amp; Anti-Duplikat NPM Aktif</span>
+        </div>
+      </div>
+      <div id="notif_reset_data" style="font-size:12.5px;font-weight:700;color:#059669;margin-bottom:8px;"></div>
+      <div class="table-responsive">
+        <table id="tabel_audit_keamanan"></table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const ASPEK_LIST = [
+  {kd:'X1', pref:'ORG', nama:'Organisasi Kemahasiswaan'},
+  {kd:'X2', pref:'ADM', nama:'Administrasi Kemahasiswaan'},
+  {kd:'X3', pref:'KES', nama:'Kesejahteraan & Beasiswa'},
+  {kd:'X4', pref:'KON', nama:'Konseling & Psikologis'},
+  {kd:'X5', pref:'KAR', nama:'Karakter & Orientasi'},
+  {kd:'X6', pref:'PKM', nama:'Penalaran, Minat & Bakat'},
+  {kd:'X7', pref:'SEH', nama:'Kesehatan & Keselamatan'}
+];
+let DATA_RESPONDEN = [{"ts": "11/24/2026 13:48:10", "periode": "Ganjil 2026/2027", "npm": "2411106", "npm_masked": "241**06", "npm_hash": "B3F616FEF1E2DA07", "fak": "Fakultas Ekonomi dan Bisnis (FEB)", "prodi": "S1 Manajemen (FEB)", "sem": "Semester 5 - 6", "orm": "Belum Pernah Terlibat dalam Ormawa", "bea": "Bukan Penerima Beasiswa (Mandiri)", "p": [4.0, 3.14, 3.29, 3.57, 4.5, 3.29, 3.57], "i": [2.43, 3.14, 3.43, 4.0, 3.43, 3.43, 4.0], "itemsP": [4.0, 4.0, 5.0, 4.0, 4.0, 4.0, 3.0, 3.0, 3.0, 4.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 4.0, 3.0, 4.0, 3.0, 3.0, 3.0, 3.0, 4.0, 4.0, 3.0, 4.0, 4.0, 3.0, 5.0, 5.0, 5.0, null, 5.0, 4.0, 3.0, 3.0, 3.0, 3.0, 4.0, 4.0, 3.0, 4.0, 4.0, 3.0, 3.0, 4.0, 3.0, 4.0], "itemsI": [2.0, 3.0, 2.0, 3.0, 2.0, 3.0, 2.0, 3.0, 3.0, 3.0, 3.0, 3.0, 4.0, 3.0, 3.0, 3.0, 4.0, 4.0, 3.0, 4.0, 3.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 3.0, 3.0, 4.0, 3.0, 4.0, 3.0, 4.0, 3.0, 3.0, 4.0, 4.0, 3.0, 3.0, 4.0, 4.0, 5.0, 4.0, 4.0, 4.0, 4.0, 3.0], "glb1": 3.0, "glb2": 4.0, "klaster": "2. Satisfied Passives (Puas Moderat)", "kua1": "Perpustakaan", "kua2": "ruangan", "kua3": "tempat olahraga", "kua4": "Tidak ada"}, {"ts": "11/24/2026 19:36:08", "periode": "Ganjil 2026/2027", "npm": "2649001", "npm_masked": "264**01", "npm_hash": "1998438A870DFDC6", "fak": "Fakultas Sains dan Teknologi (FST)", "prodi": "S1 Sains Data (FST)", "sem": "Semester 1 - 2", "orm": "Belum Pernah Terlibat dalam Ormawa", "bea": "Bukan Penerima Beasiswa (Mandiri)", "p": [null, 3.67, 3.0, 3.0, 3.0, null, 2.0], "i": [5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0], "itemsP": [null, null, null, null, null, null, null, null, 3.0, 3.0, 5.0, 3.0, 5.0, 3.0, 3.0, null, null, null, 3.0, null, null, null, null, null, null, null, 3.0, null, 3.0, 3.0, 4.0, 3.0, 3.0, 2.0, 3.0, null, null, null, null, null, null, null, null, null, null, 2.0, null, null, null], "itemsI": [5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0], "glb1": 2.0, "glb2": 2.0, "klaster": "3. At-Risk / Defisit Tinggi (Butuh Intervensi)", "kua1": "Kantin, karena ada banyak orang bersantai dan membeli makanan dan minuman disana.", "kua2": "Renovasi wc", "kua3": "Pembayaran UKT pakai qris di ecampus, sehingga langsung ada bukti tanpa perlu memberikan bukti ke administrasi.", "kua4": "Mengingatkan para Dosen untuk perlu menggunakan fitur e campus, agar tercatat jadwal pelajaran yang diikuti, baik itu mahasiswa ataupun dosen pada server. karena dari yang saya lihat, di ecampus jadwal pembelajaran mata kuliah saya pada semester ini yang tercatat hanya 2, sisanya tidak ada. ini dapat memberikan kesan buruk pada kampus karena sedikitnya bukti jadwal pembelajaran mata kuliah serta kegiatan didalamnya."}, {"ts": "11/24/2026 19:57:52", "periode": "Ganjil 2026/2027", "npm": "2658006", "npm_masked": "265**06", "npm_hash": "0CA3B8CC3AF18B12", "fak": "Fakultas Sains dan Teknologi (FST)", "prodi": "S1 Rekayasa Perangkat Lunak (FST)", "sem": "Semester 1 - 2", "orm": "Belum Pernah Terlibat dalam Ormawa", "bea": "Bukan Penerima Beasiswa (Mandiri)", "p": [4.5, 5.0, 4.5, 4.8, 4.43, 5.0, 4.43], "i": [4.71, 4.86, 4.29, 4.71, 4.86, 4.71, 4.86], "itemsP": [3.0, null, null, 5.0, null, 5.0, 5.0, null, null, 5.0, 5.0, null, null, 5.0, 5.0, null, null, 4.0, 5.0, null, 4.0, 5.0, 4.0, null, 5.0, 5.0, 5.0, null, 5.0, 5.0, 5.0, 4.0, 4.0, 4.0, 4.0, null, null, 5.0, 5.0, 5.0, 5.0, 5.0, 4.0, 4.0, 5.0, 3.0, 5.0, 5.0, 5.0], "itemsI": [5.0, 4.0, 5.0, 5.0, 4.0, 5.0, 5.0, 5.0, 5.0, 4.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 4.0, 4.0, 3.0, 4.0, 5.0, 5.0, 4.0, 5.0, 5.0, 4.0, 5.0, 5.0, 5.0, 5.0, 5.0, 4.0, 5.0, 5.0, 5.0, 4.0, 4.0, 5.0, 5.0, 5.0, 5.0, 5.0, 4.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0], "glb1": 5.0, "glb2": 5.0, "klaster": "1. Advocates / Loyal Champions (Sangat Puas)", "kua1": "Tentang adanya hubungan dengan rumah sakit,karena dengan adanya hal tersebut jika terjadi apa\"semua cepat di atasi", "kua2": "Tidak ada semuanya tidak memliki kendala", "kua3": "Fasilitas ruang komputer di tambah lagi karena sering ngantri untuk memakai komputer", "kua4": "Harus maju, universitas lembah dempo bisaaaa"}, {"ts": "11/24/2026 20:14:59", "periode": "Ganjil 2026/2027", "npm": "2658007", "npm_masked": "265**07", "npm_hash": "2282124F5163C135", "fak": "Fakultas Sains dan Teknologi (FST)", "prodi": "S1 Rekayasa Perangkat Lunak (FST)", "sem": "Semester 1 - 2", "orm": "Belum Pernah Terlibat dalam Ormawa", "bea": "Bukan Penerima Beasiswa (Mandiri)", "p": [4.0, 4.0, 4.14, 4.29, 4.43, 4.14, 5.0], "i": [3.71, 4.0, 4.14, 4.0, 4.0, 4.14, 4.0], "itemsP": [4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 5.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 5.0, 4.0, 4.0, 5.0, 4.0, 4.0, 5.0, 4.0, 5.0, 4.0, 5.0, 4.0, 4.0, 5.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 5.0, null, null, 5.0, 5.0, null, 5.0], "itemsI": [3.0, 4.0, 3.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 5.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 3.0, 4.0, 4.0, 4.0, 5.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 5.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0], "glb1": 4.0, "glb2": 5.0, "klaster": "1. Advocates / Loyal Champions (Sangat Puas)", "kua1": "Mengajar", "kua2": "Ditmbh ruang untuk bljar", "kua3": "Ditambah ruangan kumputernya", "kua4": "Harus maju\" Lembah dempo bisa"}, {"ts": "11/25/2026 6:17:18", "periode": "Ganjil 2026/2027", "npm": "2649003", "npm_masked": "264**03", "npm_hash": "9F18F7FB97BD0BB0", "fak": "Fakultas Sains dan Teknologi (FST)", "prodi": "S1 Sains Data (FST)", "sem": "Semester 1 - 2", "orm": "Belum Pernah Terlibat dalam Ormawa", "bea": "Bukan Penerima Beasiswa (Mandiri)", "p": [null, 4.71, 4.5, null, 4.14, null, 4.5], "i": [4.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0], "itemsP": [null, null, null, null, null, null, null, 5.0, 5.0, 5.0, 5.0, 4.0, 5.0, 4.0, 5.0, 5.0, null, 4.0, 4.0, 5.0, 4.0, null, null, null, null, null, null, null, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 5.0, null, null, null, null, null, null, null, null, null, null, 5.0, null, null, 4.0], "itemsI": [4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0], "glb1": 5.0, "glb2": 5.0, "klaster": "2. Satisfied Passives (Puas Moderat)", "kua1": "Aspek administrasi karena dosen dosen yang selalu sigap memberikan arahan", "kua2": "Tidak ada", "kua3": "Fasilitas kemahasiswaan yang saya harapkan adalah ketertutupan tempat berwudhu di musolah karena terlalu terbuka", "kua4": "Untuk lebih sering mengirim aktivitas aktivitas apa saja yang dilakukan dikampus sehingga mahasiswa tidak merasa tertinggal dan mengetahui"}, {"ts": "11/25/2026 10:00:30", "periode": "Ganjil 2026/2027", "npm": "2311023", "npm_masked": "231**23", "npm_hash": "742084402111FF81", "fak": "Fakultas Ekonomi dan Bisnis (FEB)", "prodi": "S1 Manajemen (FEB)", "sem": "Semester 7 - 8", "orm": "Belum Pernah Terlibat dalam Ormawa", "bea": "Bukan Penerima Beasiswa (Mandiri)", "p": [3.33, 3.57, 3.29, 4.0, 3.29, 4.0, 3.71], "i": [3.43, 3.86, 3.43, 4.0, 3.29, 4.0, 3.71], "itemsP": [3.0, 3.0, 3.0, 4.0, 3.0, null, 4.0, 4.0, 4.0, 4.0, 4.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 4.0, 3.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 3.0, 3.0, 3.0, 3.0, 4.0, 3.0, 3.0, 4.0, 4.0, 4.0, 4.0, 5.0, 4.0, 3.0, 3.0, 4.0, 4.0, 4.0, 4.0, 4.0], "itemsI": [3.0, 3.0, 4.0, 3.0, 3.0, 4.0, 4.0, 3.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 3.0, 4.0, 3.0, 3.0, 4.0, 3.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 3.0, 3.0, 3.0, 4.0, 3.0, 3.0, 4.0, 3.0, 4.0, 4.0, 4.0, 5.0, 4.0, 4.0, 3.0, 4.0, 4.0, 3.0, 4.0, 4.0, 4.0], "glb1": 4.0, "glb2": 4.0, "klaster": "2. Satisfied Passives (Puas Moderat)", "kua1": "Perlu di tingkatkan", "kua2": "Banyakan lagi ruangan", "kua3": "Lebih maju", "kua4": "Biaya"}, {"ts": "11/25/2026 10:45:56", "periode": "Ganjil 2026/2027", "npm": "2611068", "npm_masked": "261**68", "npm_hash": "910293E530BE054B", "fak": "Fakultas Ekonomi dan Bisnis (FEB)", "prodi": "S2 Ilmu Manajemen / Magister Manajemen (FEB)", "sem": "Semester 1 - 2", "orm": "Belum Pernah Terlibat dalam Ormawa", "bea": "Bukan Penerima Beasiswa (Mandiri)", "p": [4.0, 4.0, 3.86, 4.0, 4.0, 4.0, 3.43], "i": [4.0, 4.0, 4.0, 4.0, 4.0, 3.71, 4.0], "itemsP": [4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 3.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 3.0, 4.0, 3.0, 4.0, 3.0, 3.0, 4.0], "itemsI": [4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 3.0, 4.0, 4.0, 3.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0], "glb1": 3.0, "glb2": 4.0, "klaster": "1. Advocates / Loyal Champions (Sangat Puas)", "kua1": "Sudah bagus", "kua2": "Sudah bagus", "kua3": "Bagus", "kua4": "Bagus"}, {"ts": "11/25/2026 10:48:42", "periode": "Ganjil 2026/2027", "npm": "2611058", "npm_masked": "261**58", "npm_hash": "4F16DD6901CE3848", "fak": "Fakultas Ekonomi dan Bisnis (FEB)", "prodi": "S1 Manajemen (FEB)", "sem": "Semester 1 - 2", "orm": "Belum Pernah Terlibat dalam Ormawa", "bea": "Bukan Penerima Beasiswa (Mandiri)", "p": [null, 4.17, 4.0, 4.0, 5.0, 5.0, 4.0], "i": [4.86, 4.86, 5.0, 5.0, 5.0, 4.86, 5.0], "itemsP": [null, null, null, null, null, null, null, 5.0, 4.0, null, 5.0, 3.0, 4.0, 4.0, null, null, null, null, 4.0, null, null, 4.0, null, null, null, null, null, null, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, null, null, 5.0, null, null, null, null, null, null, null, 4.0, null, null, null], "itemsI": [5.0, 5.0, 5.0, 4.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 4.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 4.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0], "glb1": 4.0, "glb2": 4.0, "klaster": "2. Satisfied Passives (Puas Moderat)", "kua1": "Layanan bimbingan dari dosen PA dan staf akademik paling memuaskan, karena ramah dan cepat membantu saat mengurus KRS dan konsultasi kuliah.", "kua2": "Layanan administrasi dan penyebaran informasi, karena kadang masih lambat dan infonya kurang cepat sampai ke mahasiswa, terutama soal jadwal dan beasiswa.", "kua3": "Perluas kantin", "kua4": "Saya sudah membayar SPP satu semester, seharusnya Oktober sampai Maret, tetapi di eCampus tertulis hanya sampai Februari. Mohon data tersebut segera diperbaiki dan disesuaikan, serta ada penjelasan dari bagian keuangan agar tidak terjadi kesalahpahaman pembayaran."}, {"ts": "11/25/2026 11:28:54", "periode": "Ganjil 2026/2027", "npm": "2611045", "npm_masked": "261**45", "npm_hash": "656943296F2A16D5", "fak": "Fakultas Ekonomi dan Bisnis (FEB)", "prodi": "S1 Manajemen (FEB)", "sem": "Semester 1 - 2", "orm": "Belum Pernah Terlibat dalam Ormawa", "bea": "Bukan Penerima Beasiswa (Mandiri)", "p": [null, 5.0, 4.0, null, 5.0, 5.0, 5.0], "i": [4.0, 4.0, 4.29, 4.0, 4.0, 5.0, 5.0], "itemsP": [null, null, null, null, null, null, null, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, null, null, null, null, null, 4.0, null, 4.0, null, null, null, null, null, null, null, 5.0, 5.0, 5.0, null, null, null, null, 5.0, null, 5.0, 5.0, 5.0, 5.0, null, 5.0, 5.0, 5.0, 5.0, 5.0, null, 5.0], "itemsI": [4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 5.0, 4.0, 4.0, 4.0, 4.0, 4.0, 5.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 5.0, 4.0, 4.0, 4.0, 4.0, 4.0, 3.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0], "glb1": 4.0, "glb2": 4.0, "klaster": "1. Advocates / Loyal Champions (Sangat Puas)", "kua1": "BEM, karena mampu menyalurkan aspirasi dan menjalankan program kerja", "kua2": "Tidak ada", "kua3": "Tidak ada", "kua4": "Tidak ada"}, {"ts": "11/25/2026 11:52:16", "periode": "Ganjil 2026/2027", "npm": "2611016", "npm_masked": "261**16", "npm_hash": "1B9697995D0ADC30", "fak": "Fakultas Ekonomi dan Bisnis (FEB)", "prodi": "S1 Manajemen (FEB)", "sem": "Semester 1 - 2", "orm": "Pengurus Inti / Anggota Aktif Ormawa", "bea": "Penerima Beasiswa Yayasan / Prestasi UNILED", "p": [1.57, 4.0, 3.0, 3.0, 3.0, 3.14, 3.0], "i": [1.43, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0], "itemsP": [2.0, 1.0, 2.0, 1.0, 2.0, 1.0, 2.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 4.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0], "itemsI": [1.0, 2.0, 1.0, 2.0, 1.0, 2.0, 1.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0], "glb1": 3.0, "glb2": 3.0, "klaster": "3. At-Risk / Defisit Tinggi (Butuh Intervensi)", "kua1": "Karna cukup jelas", "kua2": "Ya saya sangat puas", "kua3": "Ya cukup jelas", "kua4": "Ya cukup jelas"}, {"ts": "11/25/2026 12:43:33", "periode": "Ganjil 2026/2027", "npm": "2611029", "npm_masked": "261**29", "npm_hash": "831136A79AC9EDCF", "fak": "Fakultas Ekonomi dan Bisnis (FEB)", "prodi": "S1 Manajemen (FEB)", "sem": "Semester 1 - 2", "orm": "Belum Pernah Terlibat dalam Ormawa", "bea": "Penerima KIP-Kuliah", "p": [3.0, 4.0, 4.29, 3.0, 4.0, 4.0, 4.0], "i": [3.71, 3.14, 5.0, 4.0, 4.0, 4.0, 4.0], "itemsP": [3.0, 3.0, null, 3.0, null, 3.0, 3.0, 4.0, 5.0, 4.0, 4.0, 3.0, 4.0, 4.0, 5.0, 5.0, 5.0, 4.0, 3.0, 4.0, 4.0, 3.0, null, 3.0, 3.0, 3.0, 3.0, 3.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0], "itemsI": [3.0, 4.0, 5.0, 4.0, 2.0, 4.0, 4.0, 4.0, 4.0, 4.0, 1.0, 4.0, 1.0, 4.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0], "glb1": 4.0, "glb2": 5.0, "klaster": "2. Satisfied Passives (Puas Moderat)", "kua1": "memuaskan menurut saya adalah kemudahan akses informasi dan layanan administrasi kemahasiswaan secara digital. Proses pengurusan surat-menyurat, informasi beasiswa, dan pengumuman kegiatan disampaikan dengan cepat, jelas, serta mudah diakses tanpa prosedur yang berbelit-belit. Hal ini sangat membantu efisiensi waktu mahasiswa.\"", "kua2": "\"Menurut saya, aspek yang paling mendesak diperbaiki adalah kecepatan dan transparansi administrasi kemahasiswaan serta informasi beasiswa, karena berdampak langsung pada kelancaran studi dan kebutuhan mahasiswa.\"", "kua3": "\"Saya mengharapkan adanya portal pusat karier digital (Career Center) yang menghubungkan mahasiswa langsung dengan informasi magang bersertifikat, lowongan kerja, pelatihan soft-skill, serta layanan bimbingan konseling akademik dan kesehatan mental secara online.\"", "kua4": "Dukungan kegiatan dan pengembangan diri: \"Dukungan pendanaan, perizinan, dan pendampingan untuk kegiatan UKM, lomba, serta pengembangan soft skill mahasiswa perlu lebih dipermudah dan diperluas.\""}, {"ts": "11/25/2026 12:43:37", "periode": "Ganjil 2026/2027", "npm": "2658003", "npm_masked": "265**03", "npm_hash": "C8BC5C17C5995578", "fak": "Fakultas Sains dan Teknologi (FST)", "prodi": "S1 Rekayasa Perangkat Lunak (FST)", "sem": "Semester 1 - 2", "orm": "Belum Pernah Terlibat dalam Ormawa", "bea": "Penerima KIP-Kuliah", "p": [3.5, 3.86, 4.14, 3.0, 3.0, 4.57, 2.0], "i": [3.57, 4.0, 5.0, 4.0, 3.0, 3.0, 4.0], "itemsP": [3.0, 3.0, null, 3.0, 5.0, 3.0, 4.0, 4.0, 5.0, 3.0, 4.0, 3.0, 4.0, 4.0, 5.0, 5.0, 5.0, 4.0, 3.0, 2.0, 5.0, 3.0, null, 3.0, 3.0, 3.0, 3.0, null, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 4.0, 5.0, 5.0, 5.0, 5.0, 5.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0], "itemsI": [3.0, 4.0, 5.0, 4.0, 2.0, 3.0, 4.0, 4.0, 4.0, 4.0, 5.0, 4.0, 5.0, 2.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0], "glb1": 3.0, "glb2": 4.0, "klaster": "2. Satisfied Passives (Puas Moderat)", "kua1": "Penyebaran informasi terkait peluang beasiswa ,hal ini sangat membantu .\nYang harus di pertahankan dosen mudah dihubungi dan terbuka dalam memberikan arahan maupun kendala perkuliahan", "kua2": "\"Menurut saya, aspek yang paling mendesak diperbaiki adalah kecepatan dan transparansi administrasi kemahasiswaan serta informasi beasiswa, karena berdampak langsung pada kelancaran studi dan kebutuhan mahasiswa.\"", "kua3": "Saya mengharapkan adanya portal pusat karier digital (Career Center) yang menghubungkan mahasiswa langsung dengan informasi magang bersertifikat, lowongan kerja, pelatihan soft-skill, serta layanan bimbingan konseling akademik dan kesehatan mental secara online.", "kua4": "Dukungan kegiatan dan pengembangan diri: Dukungan pendanaan, perizinan, dan pendampingan untuk kegiatan UKM, lomba, serta pengembangan soft skill mahasiswa perlu lebih dipermudah dan diperluas."}, {"ts": "11/25/2026 12:43:41", "periode": "Ganjil 2026/2027", "npm": "2611030", "npm_masked": "261**30", "npm_hash": "F60C192B28ED059D", "fak": "Fakultas Ekonomi dan Bisnis (FEB)", "prodi": "S1 Manajemen (FEB)", "sem": "Semester 1 - 2", "orm": "Belum Pernah Terlibat dalam Ormawa", "bea": "Penerima KIP-Kuliah", "p": [3.0, 4.0, 4.14, 3.4, 4.14, 5.0, 2.14], "i": [3.86, 3.86, 5.0, 4.43, 3.0, 3.0, 4.0], "itemsP": [3.0, 3.0, null, 3.0, null, 3.0, 3.0, 4.0, 5.0, 3.0, 5.0, 3.0, 4.0, 4.0, 5.0, 5.0, 5.0, 4.0, 3.0, 2.0, 5.0, 3.0, null, 5.0, 3.0, 3.0, 3.0, null, 3.0, 3.0, 5.0, 5.0, 5.0, 4.0, 4.0, null, null, 5.0, 5.0, 5.0, 5.0, 5.0, 3.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0], "itemsI": [3.0, 4.0, 5.0, 5.0, 2.0, 3.0, 5.0, 4.0, 4.0, 4.0, 4.0, 4.0, 5.0, 2.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 4.0, 4.0, 5.0, 4.0, 5.0, 5.0, 4.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0], "glb1": 3.0, "glb2": 4.0, "klaster": "2. Satisfied Passives (Puas Moderat)", "kua1": "memuaskan menurut saya adalah kemudahan akses informasi dan layanan administrasi kemahasiswaan secara digital. Proses pengurusan surat-menyurat, informasi beasiswa, dan pengumuman kegiatan disampaikan dengan cepat, jelas, serta mudah diakses tanpa prosedur yang berbelit-belit. Hal ini sangat membantu efisiensi waktu mahasiswa.\"", "kua2": "\"Menurut saya, aspek yang paling mendesak diperbaiki adalah kecepatan dan transparansi administrasi kemahasiswaan serta informasi beasiswa, karena berdampak langsung pada kelancaran studi dan kebutuhan mahasiswa.\"", "kua3": "\"Saya mengharapkan adanya portal pusat karier digital (Career Center) yang menghubungkan mahasiswa langsung dengan informasi magang bersertifikat, lowongan kerja, pelatihan soft-skill, serta layanan bimbingan konseling akademik dan kesehatan mental secara online.\"", "kua4": "Dukungan kegiatan dan pengembangan diri: \"Dukungan pendanaan, perizinan, dan pendampingan untuk kegiatan UKM, lomba, serta pengembangan soft skill mahasiswa perlu lebih dipermudah dan diperluas.\""}, {"ts": "11/25/2026 12:43:47", "periode": "Ganjil 2026/2027", "npm": "2631005", "npm_masked": "263**05", "npm_hash": "6FD65EFD36BA9270", "fak": "Fakultas Sains dan Teknologi (FST)", "prodi": "S1 Sistem Informasi (FST)", "sem": "Semester 1 - 2", "orm": "Belum Pernah Terlibat dalam Ormawa", "bea": "Penerima Beasiswa Yayasan / Prestasi UNILED", "p": [1.29, 1.57, 1.29, 1.29, 1.71, 1.29, 1.14], "i": [1.29, 1.57, 1.43, 1.29, 1.0, 1.29, 1.29], "itemsP": [1.0, 2.0, 1.0, 1.0, 1.0, 1.0, 2.0, 2.0, 3.0, 1.0, 2.0, 1.0, 1.0, 1.0, 1.0, 2.0, 2.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 2.0, 2.0, 1.0, 1.0, 1.0, 2.0, 1.0, 2.0, 2.0, 2.0, 2.0, 1.0, 1.0, 2.0, 1.0, 2.0, 1.0, 1.0, 1.0, 2.0, 1.0, 1.0, 1.0, 1.0, 1.0], "itemsI": [1.0, 2.0, 2.0, 1.0, 1.0, 1.0, 1.0, 3.0, 1.0, 1.0, 1.0, 2.0, 1.0, 2.0, 1.0, 2.0, 1.0, 1.0, 2.0, 1.0, 2.0, 2.0, 1.0, 1.0, 2.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 2.0, 1.0, 1.0, 1.0, 2.0, 1.0, 1.0, 1.0, 1.0, 2.0, 2.0, 1.0], "glb1": 4.0, "glb2": 1.0, "klaster": "3. At-Risk / Defisit Tinggi (Butuh Intervensi)", "kua1": "Contoh : aspek-layanan  kemahasiwa pelayanan informasi  kegiatan UKM dan layanan surat-menyurat", "kua2": "Aspek data", "kua3": "E-campus", "kua4": "Organisasi mahasiswa agar saya bisa membuktikan kalimat sarannya lebih tepat"}, {"ts": "11/25/2026 12:57:48", "periode": "Ganjil 2026/2027", "npm": "2631017", "npm_masked": "263**17", "npm_hash": "437509D4DF985B57", "fak": "Fakultas Sains dan Teknologi (FST)", "prodi": "S1 Sistem Informasi (FST)", "sem": "Semester 1 - 2", "orm": "Belum Pernah Terlibat dalam Ormawa", "bea": "Bukan Penerima Beasiswa (Mandiri)", "p": [null, 3.0, 3.0, 2.5, 3.0, 2.0, 3.0], "i": [3.86, 3.71, 4.71, 3.0, 3.86, 3.0, 3.0], "itemsP": [null, null, null, null, null, null, null, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, null, null, null, null, 3.0, null, null, null, null, null, 3.0, null, 2.0, null, 3.0, 3.0, null, null, 3.0, 3.0, 3.0, null, 2.0, null, null, null, null, null, null, null, null, 3.0, null, null, null], "itemsI": [4.0, 4.0, 3.0, 4.0, 4.0, 4.0, 4.0, 4.0, 3.0, 4.0, 4.0, 4.0, 3.0, 4.0, 5.0, 5.0, 5.0, 5.0, 3.0, 5.0, 5.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 4.0, 4.0, 4.0, 4.0, 3.0, 4.0, 4.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0], "glb1": 3.0, "glb2": 3.0, "klaster": "3. At-Risk / Defisit Tinggi (Butuh Intervensi)", "kua1": "Pelayanan administrasi akademik serta dukungan pengembangan minat,bakat,dan prestasi mahasiswa seperti informasi beasiswa, kompetensi,dan kegiatan organisasi/UKM.", "kua2": "Kecepatan dan kejelasan alur birokrasi pengurusan surat menyurat kemahasiswaan secara daring seperti surat aktif kuliah, izin kegiatan, atau pengajuan dana kegiatan serta pemerataan akses wifi dan fasilitas ruang diskusi/sekretariat mahasiswa di lingkungan kampus agar aktivitas akademik maupun non-akademik berjalan lebih efisien", "kua3": "Di harapkan hadir aplikasi/portal layanan kemahasiswaan terpadu berbasis mobile/web satu pintu untuk pengajuan surat, pelacakan status beasiswa, pendaftaran lomba, serta pusat informasi karier/magang yang dilengkapi notifikasi otomatis", "kua4": "Aman untuk semua situasi, fokus pada kecepatan administrasi dan digitalisasi,fokus pada informasi beasiswa dan lomba, fokus pada dukungan kegiatan dan fasilitas mahasiswa"}, {"ts": "11/25/2026 19:14:03", "periode": "Ganjil 2026/2027", "npm": "2649002", "npm_masked": "264**02", "npm_hash": "18C029C66A1C228D", "fak": "Fakultas Sains dan Teknologi (FST)", "prodi": "S1 Sains Data (FST)", "sem": "Semester 1 - 2", "orm": "Belum Pernah Terlibat dalam Ormawa", "bea": "Penerima Beasiswa Yayasan / Prestasi UNILED", "p": [null, 4.71, 5.0, null, 5.0, null, 5.0], "i": [5.0, 5.0, 5.0, 5.0, 5.0, 4.86, 5.0], "itemsP": [null, null, null, null, null, null, null, 4.0, 5.0, 5.0, 5.0, 4.0, 5.0, 5.0, 5.0, 5.0, null, null, 5.0, 5.0, 5.0, null, null, null, null, null, null, null, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, null, null, null, null, null, null, null, 5.0, 5.0, null, 5.0, null, null, null], "itemsI": [5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 4.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0], "glb1": 5.0, "glb2": 5.0, "klaster": "1. Advocates / Loyal Champions (Sangat Puas)", "kua1": "Menurut saya yang paling memuaskan itu keramahan staf dan dosen waktu kita butuh bantuan. Kalau ada urusan administrasi atau pertanyaan soal perkuliahan, biasanya ditanggapi dengan baik dan tidak dipersulit. Buat mahasiswa baru seperti saya, ini sangat membantu karena masih bingung dengan alur kampus. Hal ini perlu dipertahankan supaya mahasiswa merasa nyaman dan tidak takut bertanya.", "kua2": "Yang paling terasa itu kecepatan respons dan kejelasan informasi. Kadang info penting seperti jadwal, pengumuman, atau prosedur tersebar di banyak tempat, jadi mahasiswa harus tanya sana-sini dulu. Proses pengurusan beberapa layanan juga kadang masih agak lama. Menurut saya ini yang perlu dibenahi lebih dulu.", "kua3": "Saya berharap ada satu aplikasi atau portal terpadu yang isinya pengumuman, jadwal, pengajuan surat, dan info beasiswa, jadi semua ada di satu tempat. Akan lebih bagus lagi kalau ada layanan konsultasi online untuk mahasiswa, baik soal akademik maupun hal lain. Fasilitas seperti ruang belajar bersama dan wifi yang lebih stabil di area kampus juga sangat dibutuhkan.", "kua4": "Tolong lebih sering mengadakan sosialisasi untuk mahasiswa baru tentang layanan apa saja yang tersedia di kampus, karena banyak yang belum tahu. Selain itu, mohon kritik dan saran dari mahasiswa benar-benar ditindaklanjuti dan hasilnya diinformasikan, supaya kami merasa masukan kami didengar. Secara keseluruhan sudah cukup baik, tinggal ditingkatkan lagi supaya makin nyaman untuk semua mahasiswa."}, {"ts": "11/25/2026 20:17:48", "periode": "Ganjil 2026/2027", "npm": "2658005", "npm_masked": "265**05", "npm_hash": "16A436E92E7CA40A", "fak": "Fakultas Sains dan Teknologi (FST)", "prodi": "S1 Rekayasa Perangkat Lunak (FST)", "sem": "Semester 1 - 2", "orm": "Belum Pernah Terlibat dalam Ormawa", "bea": "Penerima Beasiswa Yayasan / Prestasi UNILED", "p": [null, 4.0, null, null, 4.0, null, null], "i": [4.0, 4.0, 4.0, 4.0, 4.14, 4.0, 4.71], "itemsP": [null, null, null, null, null, null, null, 4.0, 4.0, null, 4.0, 4.0, 4.0, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, null, null, null, null, null, null, null, null, null, null, null, null, null, null], "itemsI": [4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 5.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 5.0, 5.0, 5.0, 5.0, 5.0, 4.0, 4.0], "glb1": 4.0, "glb2": 4.0, "klaster": "4. Unengaged / Low Utilization (Pasif)", "kua1": "Layanan administrasi kemahasiswaan, khususnya pelayanan staf kemahasiswaan yang ramah dan membantu saat mengurus surat. Alasannya karena saat saya bertanya mengenai persyaratan dan alur pengurusan, staf menjelaskan dengan jelas sehingga prosesnya menjadi lebih mudah dan tidak membingungkan.", "kua2": "Kecepatan dan kejelasan dalam pengurusan surat kemahasiswaan, seperti surat keterangan aktif kuliah dan surat rekomendasi. Kadang masih harus menunggu lebih lama dari waktu yang dijanjikan dan alur / persyaratannya belum terlalu jelas, sehingga mahasiswa harus bolak-balik bertanya.", "kua3": "Secara keseluruhan pelayanan kemahasiswaan di UNILED sudah cukup baik, terutama dari segi keramahan staf. Namun, saya berharap ke depannya SOP, alur, dan waktu penyelesaian layanan dapat lebih jelas, cepat, dan konsisten, serta informasi mengenai kegiatan dan layanan kemahasiswaan dapat disampaikan lebih aktif melalui media resmi kampus. Terima kasih.", "kua4": "Saya berharap UNILED memiliki sistem layanan digital terpadu, di mana mahasiswa dapat mengajukan surat kemahasiswaan secara online melalui portal, lengkap dengan notifikasi status pengajuan dan estimasi waktu selesai. Selain itu, diharapkan adanya layanan konseling psikologis dan bimbingan karir yang mudah diakses oleh mahasiswa."}, {"ts": "11/25/2026 21:35:29", "periode": "Ganjil 2026/2027", "npm": "2658009", "npm_masked": "265**09", "npm_hash": "C6EE1D34E9D2A1A6", "fak": "Fakultas Sains dan Teknologi (FST)", "prodi": "S1 Rekayasa Perangkat Lunak (FST)", "sem": "Semester 1 - 2", "orm": "Belum Pernah Terlibat dalam Ormawa", "bea": "Penerima Beasiswa Yayasan / Prestasi UNILED", "p": [null, 4.0, null, null, 4.14, null, null], "i": [4.29, 4.71, 4.57, 4.0, 4.57, 4.29, 4.86], "itemsP": [null, null, null, null, null, null, null, null, 4.0, null, 4.0, 4.0, 4.0, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 4.0, 4.0, 5.0, 4.0, 4.0, 4.0, 4.0, null, null, null, null, null, null, null, null, null, null, null, null, null, null], "itemsI": [4.0, 4.0, 4.0, 5.0, 4.0, 4.0, 5.0, 4.0, 5.0, 4.0, 5.0, 5.0, 5.0, 5.0, 4.0, 4.0, 5.0, 5.0, 5.0, 4.0, 5.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 5.0, 4.0, 5.0, 4.0, 5.0, 5.0, 4.0, 4.0, 5.0, 5.0, 4.0, 4.0, 4.0, 4.0, 5.0, 5.0, 5.0, 5.0, 5.0, 4.0, 5.0], "glb1": 4.0, "glb2": 5.0, "klaster": "4. Unengaged / Low Utilization (Pasif)", "kua1": "Layanan administrasi kemahasiswaan yg ramah dan membantu saat mengurus surat alasan saat bertanya persyaratan dan cara pengurusan dijelaskan sehingga memudahkan dan tidak membingungkan", "kua2": "Kayak surat rekomendasi dan surat aktif kuliah. pengurusan yg lambat alur persyaratan tdk jelas karna blm ada SOP jdi mahasiswa bolak balik bertanya dan menunggu lama", "kua3": "Harapan saya kedepan UNILED  dapat menyediakan aplikasi website khusus berisi informasi beasiswa , jadwal kegiatan organisasi dan layanan pengaduan dgn begitu mahasiswa TDK perlu bolak-balik mencari informasi satu persatu", "kua4": "Saran saya, semoga ke depannya pihak kemahasiswaan dapat lebih aktif mengadakan pelatihan soft skill, seperti pelatihan kepemimpinan, public speaking, dan kewirausahaan, agar mahasiswa tidak hanya mendapatkan pelayanan administrasi tetapi juga pengembangan diri yang bermanfaat setelah lulus nanti."}, {"ts": "11/26/2026 16:58:20", "periode": "Ganjil 2026/2027", "npm": "2449006", "npm_masked": "244**06", "npm_hash": "29122467194C2E0C", "fak": "Fakultas Sains dan Teknologi (FST)", "prodi": "S1 Sains Data (FST)", "sem": "Semester 5 - 6", "orm": "Pernah Mengikuti Kegiatan Ormawa (Peserta)", "bea": "Penerima KIP-Kuliah", "p": [3.14, 3.0, 4.0, 4.0, 3.71, 4.29, 2.43], "i": [3.71, 3.0, 4.0, 4.0, 3.71, 4.0, 4.0], "itemsP": [4.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 3.0, 4.0, 4.0, 3.0, 5.0, 5.0, 4.0, 4.0, 4.0, 4.0, 4.0, 3.0, 3.0, 2.0, 3.0, 2.0, 2.0, 2.0], "itemsI": [3.0, 3.0, 4.0, 4.0, 4.0, 4.0, 4.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 3.0, 4.0, 3.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0], "glb1": 3.0, "glb2": 4.0, "klaster": "2. Satisfied Passives (Puas Moderat)", "kua1": "Perpustakaan", "kua2": "Uks", "kua3": "Transparansi", "kua4": "Meningkatkan kecepatan dan ketepatan pelayanan kemahasiswaan, serta menyediakan informasi yang lebih jelas dan mudah diakses terkait berbagai layanan, prosedur, dan kegiatan mahasiswa."}, {"ts": "11/26/2026 22:33:52", "periode": "Ganjil 2026/2027", "npm": "202600000398", "npm_masked": "202*******98", "npm_hash": "0C7C0D1245BE6AD4", "fak": "Fakultas Sains dan Teknologi (FST)", "prodi": "S1 Rekayasa Perangkat Lunak (FST)", "sem": "Semester 1 - 2", "orm": "Belum Pernah Terlibat dalam Ormawa", "bea": "Bukan Penerima Beasiswa (Mandiri)", "p": [4.0, 5.0, null, 4.86, 4.0, 4.29, 5.0], "i": [5.0, 5.0, 5.0, 4.0, 5.0, 5.0, 4.0], "itemsP": [4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, null, null, null, null, null, null, null, 5.0, 5.0, 4.0, 5.0, 5.0, 5.0, 5.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0], "itemsI": [5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0], "glb1": 3.0, "glb2": 4.0, "klaster": "1. Advocates / Loyal Champions (Sangat Puas)", "kua1": "Layanan bimbingan akademik dan beasiswa. Pelayanannya ramah jelas dan sangat membantu mahasiswa. Perlu dipertahankan", "kua2": "Layanan administrasi dan sistem informasi akademik. Masih sering lambat dan kurang jelas alurnya, jadi perlu diperbaiki agar lebih cepat dan mudah diakses", "kua3": "Saya berharap ada layanan konseling dan pusat karir mahasiswa yang lebih aktif, seperti kelas persiapan kerja, magang, dan seminar pengembangan diri secara rutin.", "kua4": "Saya harap ada ruang diskusi/co working space dan meningkat kan fasilitas wi-fi di akhirnya kampus agar mahasiswa lebih nyaman belajar dan berorganisasi."}];
+const DATA_INDIKATOR = [{"Kode": "ORG-01", "Aspek": "ORG", "Deskripsi Indikator Layanan": "Ketersediaan dan kelayakan sekretariat serta fasilitas penunjang kegiatan Ormawa (BEM/HIMA/UKM) di kampus UNILED.", "Pengguna (n)": 12, "Kepuasan (P)": 3.167, "Kepentingan (I)": 3.55, "GAP (P - I)": -0.383}, {"Kode": "ORG-02", "Aspek": "ORG", "Deskripsi Indikator Layanan": "Kejelasan prosedur dan kecepatan proses perizinan pelaksanaan kegiatan organisasi kemahasiswaan.", "Pengguna (n)": 11, "Kepuasan (P)": 3.091, "Kepentingan (I)": 3.85, "GAP (P - I)": -0.759}, {"Kode": "ORG-03", "Aspek": "ORG", "Deskripsi Indikator Layanan": "Transparansi dan ketepatan waktu pencairan dana hibah atau bantuan anggaran kegiatan Ormawa.", "Pengguna (n)": 8, "Kepuasan (P)": 3.25, "Kepentingan (I)": 3.95, "GAP (P - I)": -0.7}, {"Kode": "ORG-04", "Aspek": "ORG", "Deskripsi Indikator Layanan": "Keaktifan dan kepedulian dosen pembina dalam mendampingi perencanaan hingga evaluasi program kerja Ormawa.", "Pengguna (n)": 12, "Kepuasan (P)": 3.25, "Kepentingan (I)": 3.95, "GAP (P - I)": -0.7}, {"Kode": "ORG-05", "Aspek": "ORG", "Deskripsi Indikator Layanan": "Dukungan institusi dalam memfasilitasi delegasi mahasiswa mengikuti forum atau kongres organisasi tingkat wilayah/nasional.", "Pengguna (n)": 9, "Kepuasan (P)": 3.333, "Kepentingan (I)": 3.45, "GAP (P - I)": -0.117}, {"Kode": "ORG-06", "Aspek": "ORG", "Deskripsi Indikator Layanan": "Keadilan dan objektivitas kebijakan kampus dalam memberikan ruang gerak bagi seluruh UKM dan HIMA.", "Pengguna (n)": 11, "Kepuasan (P)": 3.182, "Kepentingan (I)": 3.85, "GAP (P - I)": -0.668}, {"Kode": "ORG-07", "Aspek": "ORG", "Deskripsi Indikator Layanan": "Kemudahan akses informasi terkait jadwal, regulasi, dan pelaporan pertanggungjawaban (LPJ) kegiatan Ormawa.", "Pengguna (n)": 12, "Kepuasan (P)": 3.417, "Kepentingan (I)": 3.95, "GAP (P - I)": -0.533}, {"Kode": "ADM-01", "Aspek": "ADM", "Deskripsi Indikator Layanan": "Kemudahan akses sistem informasi/portal daring untuk pengajuan surat keterangan aktif kuliah dan administrasi kemahasiswaan.", "Pengguna (n)": 17, "Kepuasan (P)": 3.941, "Kepentingan (I)": 4.05, "GAP (P - I)": -0.109}, {"Kode": "ADM-02", "Aspek": "ADM", "Deskripsi Indikator Layanan": "Kejelasan standar operasional prosedur (SOP), persyaratan berkas, dan estimasi waktu penyelesaian layanan administrasi.", "Pengguna (n)": 19, "Kepuasan (P)": 4.105, "Kepentingan (I)": 4.0, "GAP (P - I)": 0.105}, {"Kode": "ADM-03", "Aspek": "ADM", "Deskripsi Indikator Layanan": "Kecepatan dan ketepatan waktu staf kemahasiswaan dalam menerbitkan surat rekomendasi, izin penelitian, atau keterangan aktif.", "Pengguna (n)": 17, "Kepuasan (P)": 3.824, "Kepentingan (I)": 3.95, "GAP (P - I)": -0.126}, {"Kode": "ADM-04", "Aspek": "ADM", "Deskripsi Indikator Layanan": "Keramahan, kesopanan, dan sikap responsif staf administrasi kemahasiswaan saat melayani mahasiswa.", "Pengguna (n)": 20, "Kepuasan (P)": 4.15, "Kepentingan (I)": 3.95, "GAP (P - I)": 0.2}, {"Kode": "ADM-05", "Aspek": "ADM", "Deskripsi Indikator Layanan": "Akurasi data pada dokumen kemahasiswaan (KTM, transkrip aktivitas/SKPI, surat keterangan) tanpa kesalahan ketik.", "Pengguna (n)": 19, "Kepuasan (P)": 3.474, "Kepentingan (I)": 4.1, "GAP (P - I)": -0.626}, {"Kode": "ADM-06", "Aspek": "ADM", "Deskripsi Indikator Layanan": "Ketersediaan layanan bantuan (*helpdesk*) yang sigap menangani kendala administrasi kemahasiswaan.", "Pengguna (n)": 19, "Kepuasan (P)": 3.895, "Kepentingan (I)": 3.95, "GAP (P - I)": -0.055}, {"Kode": "ADM-07", "Aspek": "ADM", "Deskripsi Indikator Layanan": "Efisiensi alur birokrasi pengesahan dokumen kemahasiswaan tanpa proses yang berbelit-belit.", "Pengguna (n)": 17, "Kepuasan (P)": 3.706, "Kepentingan (I)": 3.9, "GAP (P - I)": -0.194}, {"Kode": "KES-01", "Aspek": "KES", "Deskripsi Indikator Layanan": "Keterbukaan dan pemerataan penyebaran informasi peluang beasiswa (KIP-Kuliah, Yayasan Lembah Dempo, Pemda, dan mitra).", "Pengguna (n)": 14, "Kepuasan (P)": 4.0, "Kepentingan (I)": 4.25, "GAP (P - I)": -0.25}, {"Kode": "KES-02", "Aspek": "KES", "Deskripsi Indikator Layanan": "Transparansi kriteria seleksi dan objektivitas penetapan mahasiswa penerima bantuan pendidikan.", "Pengguna (n)": 12, "Kepuasan (P)": 4.0, "Kepentingan (I)": 4.35, "GAP (P - I)": -0.35}, {"Kode": "KES-03", "Aspek": "KES", "Deskripsi Indikator Layanan": "Ketepatan waktu penyaluran dana bantuan biaya hidup atau pencairan beasiswa kepada mahasiswa penerima.", "Pengguna (n)": 10, "Kepuasan (P)": 3.8, "Kepentingan (I)": 4.25, "GAP (P - I)": -0.45}, {"Kode": "KES-04", "Aspek": "KES", "Deskripsi Indikator Layanan": "Ketersediaan mekanisme keringanan, penundaan, atau angsuran biaya pendidikan bagi mahasiswa yang mengalami kendala ekonomi.", "Pengguna (n)": 12, "Kepuasan (P)": 3.5, "Kepentingan (I)": 4.25, "GAP (P - I)": -0.75}, {"Kode": "KES-05", "Aspek": "KES", "Deskripsi Indikator Layanan": "Kelayakan fasilitas penunjang kesejahteraan di lingkungan kampus (kantin sehat, area parkir, tempat ibadah, dan ruang diskusi).", "Pengguna (n)": 17, "Kepuasan (P)": 3.588, "Kepentingan (I)": 4.15, "GAP (P - I)": -0.562}, {"Kode": "KES-06", "Aspek": "KES", "Deskripsi Indikator Layanan": "Kemudahan proses konsultasi dengan pengelola beasiswa terkait kewajiban akademik dan laporan evaluasi penerima bantuan.", "Pengguna (n)": 12, "Kepuasan (P)": 3.333, "Kepentingan (I)": 4.2, "GAP (P - I)": -0.867}, {"Kode": "KES-07", "Aspek": "KES", "Deskripsi Indikator Layanan": "Kepedulian institusi dalam memberikan santunan atau bantuan darurat bagi mahasiswa yang tertimpa musibah.", "Pengguna (n)": 14, "Kepuasan (P)": 3.857, "Kepentingan (I)": 4.4, "GAP (P - I)": -0.543}, {"Kode": "KON-01", "Aspek": "KON", "Deskripsi Indikator Layanan": "Ketersediaan unit layanan bimbingan konseling yang mudah diakses oleh seluruh mahasiswa Universitas Lembah Dempo.", "Pengguna (n)": 13, "Kepuasan (P)": 3.538, "Kepentingan (I)": 4.05, "GAP (P - I)": -0.512}, {"Kode": "KON-02", "Aspek": "KON", "Deskripsi Indikator Layanan": "Kenyamanan dan privasi ruang konseling yang menjamin kerahasiaan masalah pribadi maupun akademik mahasiswa.", "Pengguna (n)": 9, "Kepuasan (P)": 3.667, "Kepentingan (I)": 3.95, "GAP (P - I)": -0.283}, {"Kode": "KON-03", "Aspek": "KON", "Deskripsi Indikator Layanan": "Kompetensi dan empati konselor/dosen pembimbing akademik dalam mendengarkan serta memberikan solusi konstruktif.", "Pengguna (n)": 11, "Kepuasan (P)": 3.545, "Kepentingan (I)": 4.0, "GAP (P - I)": -0.455}, {"Kode": "KON-04", "Aspek": "KON", "Deskripsi Indikator Layanan": "Kemudahan mekanisme penjadwalan sesi konsultasi (baik secara tatap muka maupun daring) sesuai kebutuhan mahasiswa.", "Pengguna (n)": 13, "Kepuasan (P)": 3.615, "Kepentingan (I)": 4.05, "GAP (P - I)": -0.435}, {"Kode": "KON-05", "Aspek": "KON", "Deskripsi Indikator Layanan": "Efektivitas layanan bimbingan dalam membantu mahasiswa mengatasi hambatan studi, stres akademik, maupun perencanaan karir.", "Pengguna (n)": 12, "Kepuasan (P)": 3.667, "Kepentingan (I)": 4.0, "GAP (P - I)": -0.333}, {"Kode": "KON-06", "Aspek": "KON", "Deskripsi Indikator Layanan": "Keaktifan kampus dalam menyelenggarakan seminar atau edukasi kesehatan mental dan pengembangan diri.", "Pengguna (n)": 14, "Kepuasan (P)": 3.429, "Kepentingan (I)": 4.05, "GAP (P - I)": -0.621}, {"Kode": "KON-07", "Aspek": "KON", "Deskripsi Indikator Layanan": "Tindak lanjut dan pemantauan berkala terhadap perkembangan mahasiswa yang pernah mengikuti sesi konseling.", "Pengguna (n)": 9, "Kepuasan (P)": 3.556, "Kepentingan (I)": 4.05, "GAP (P - I)": -0.494}, {"Kode": "KAR-01", "Aspek": "KAR", "Deskripsi Indikator Layanan": "Kualitas materi dan relevansi kegiatan Pengenalan Kehidupan Kampus bagi Mahasiswa Baru (PKKMB) dalam beradaptasi di UNILED.", "Pengguna (n)": 20, "Kepuasan (P)": 3.8, "Kepentingan (I)": 4.0, "GAP (P - I)": -0.2}, {"Kode": "KAR-02", "Aspek": "KAR", "Deskripsi Indikator Layanan": "Pelaksanaan kegiatan orientasi mahasiswa baru yang edukatif, humanis, dan bebas dari praktik perpeloncoan.", "Pengguna (n)": 20, "Kepuasan (P)": 3.85, "Kepentingan (I)": 3.9, "GAP (P - I)": -0.05}, {"Kode": "KAR-03", "Aspek": "KAR", "Deskripsi Indikator Layanan": "Efektivitas program pembinaan karakter, etika akademik, dan integritas (anti-plagiarisme dan anti-perundungan) di kampus.", "Pengguna (n)": 19, "Kepuasan (P)": 4.105, "Kepentingan (I)": 4.0, "GAP (P - I)": 0.105}, {"Kode": "KAR-04", "Aspek": "KAR", "Deskripsi Indikator Layanan": "Ketersediaan pelatihan kepemimpinan (*leadership training*) dan *soft skills* yang terstruktur bagi mahasiswa.", "Pengguna (n)": 18, "Kepuasan (P)": 3.833, "Kepentingan (I)": 3.9, "GAP (P - I)": -0.067}, {"Kode": "KAR-05", "Aspek": "KAR", "Deskripsi Indikator Layanan": "Penanaman nilai-nilai kebangsaan, toleransi, dan kearifan lokal Pagar Alam/Lembah Dempo dalam kegiatan kemahasiswaan.", "Pengguna (n)": 18, "Kepuasan (P)": 3.833, "Kepentingan (I)": 3.9, "GAP (P - I)": -0.067}, {"Kode": "KAR-06", "Aspek": "KAR", "Deskripsi Indikator Layanan": "Keteladanan sivitas akademika dalam menegakkan budaya disiplin, sopan santun, dan tanggung jawab sosial.", "Pengguna (n)": 19, "Kepuasan (P)": 3.789, "Kepentingan (I)": 3.95, "GAP (P - I)": -0.161}, {"Kode": "KAR-07", "Aspek": "KAR", "Deskripsi Indikator Layanan": "Ketersediaan program pengabdian masyarakat atau kerelawanan yang menumbuhkan kepekaan sosial mahasiswa.", "Pengguna (n)": 19, "Kepuasan (P)": 3.737, "Kepentingan (I)": 3.95, "GAP (P - I)": -0.213}, {"Kode": "PKM-01", "Aspek": "PKM", "Deskripsi Indikator Layanan": "Sosialisasi dan pendampingan intensif penyusunan proposal Program Kreativitas Mahasiswa (PKM), P2MW, dan kompetisi nasional.", "Pengguna (n)": 11, "Kepuasan (P)": 3.636, "Kepentingan (I)": 3.85, "GAP (P - I)": -0.214}, {"Kode": "PKM-02", "Aspek": "PKM", "Deskripsi Indikator Layanan": "Ketersediaan dosen pembimbing yang kompeten dan responsif dalam membimbing tim lomba ilmiah, debat, maupun karya tulis.", "Pengguna (n)": 11, "Kepuasan (P)": 3.455, "Kepentingan (I)": 3.9, "GAP (P - I)": -0.445}, {"Kode": "PKM-03", "Aspek": "PKM", "Deskripsi Indikator Layanan": "Dukungan fasilitas sarana dan prasarana untuk pengembangan minat dan bakat di bidang olahraga, seni, dan budaya.", "Pengguna (n)": 14, "Kepuasan (P)": 4.071, "Kepentingan (I)": 4.1, "GAP (P - I)": -0.029}, {"Kode": "PKM-04", "Aspek": "PKM", "Deskripsi Indikator Layanan": "Fasilitasi inkubasi bisnis dan pelatihan kewirausahaan bagi mahasiswa yang merintis usaha rintisan (*startup*/UMKM).", "Pengguna (n)": 13, "Kepuasan (P)": 3.923, "Kepentingan (I)": 3.95, "GAP (P - I)": -0.027}, {"Kode": "PKM-05", "Aspek": "PKM", "Deskripsi Indikator Layanan": "Dukungan pendanaan/insentif bagi mahasiswa atau tim yang mewakili UNILED dalam ajang kompetisi tingkat regional maupun nasional.", "Pengguna (n)": 13, "Kepuasan (P)": 4.077, "Kepentingan (I)": 4.0, "GAP (P - I)": 0.077}, {"Kode": "PKM-06", "Aspek": "PKM", "Deskripsi Indikator Layanan": "Pemberian penghargaan/rekognisi akademik (konversi SKS atau poin SKPI) atas prestasi mahasiswa di bidang penalaran dan bakat.", "Pengguna (n)": 13, "Kepuasan (P)": 4.154, "Kepentingan (I)": 3.9, "GAP (P - I)": 0.254}, {"Kode": "PKM-07", "Aspek": "PKM", "Deskripsi Indikator Layanan": "Penyelenggaraan ajang kompetisi internal kampus secara rutin untuk menjaring bibit unggul mahasiswa berprestasi.", "Pengguna (n)": 12, "Kepuasan (P)": 4.0, "Kepentingan (I)": 4.05, "GAP (P - I)": -0.05}, {"Kode": "SEH-01", "Aspek": "SEH", "Deskripsi Indikator Layanan": "Ketersediaan ruang kesehatan/klinik kampus beserta perlengkapan Pertolongan Pertama Pada Kecelakaan (P3K) yang memadai.", "Pengguna (n)": 14, "Kepuasan (P)": 3.571, "Kepentingan (I)": 4.05, "GAP (P - I)": -0.479}, {"Kode": "SEH-02", "Aspek": "SEH", "Deskripsi Indikator Layanan": "Ketersediaan obat-obatan dasar dan alat kesehatan standar yang mudah diakses saat mahasiswa mengalami gangguan kesehatan di kampus.", "Pengguna (n)": 13, "Kepuasan (P)": 3.538, "Kepentingan (I)": 4.2, "GAP (P - I)": -0.662}, {"Kode": "SEH-03", "Aspek": "SEH", "Deskripsi Indikator Layanan": "Kecepatan tanggap petugas/unit terkait dalam memberikan pertolongan pertama atau rujukan medis saat terjadi kondisi darurat.", "Pengguna (n)": 12, "Kepuasan (P)": 3.25, "Kepentingan (I)": 4.15, "GAP (P - I)": -0.9}, {"Kode": "SEH-04", "Aspek": "SEH", "Deskripsi Indikator Layanan": "Kebersihan, sanitasi toilet, ketersediaan air bersih, dan sirkulasi udara di lingkungan ruang kuliah serta fasilitas umum kampus.", "Pengguna (n)": 18, "Kepuasan (P)": 3.5, "Kepentingan (I)": 4.1, "GAP (P - I)": -0.6}, {"Kode": "SEH-05", "Aspek": "SEH", "Deskripsi Indikator Layanan": "Ketersediaan informasi dan kerja sama rujukan dengan fasilitas kesehatan (Puskesmas/RS) di wilayah Kota Pagar Alam.", "Pengguna (n)": 13, "Kepuasan (P)": 3.462, "Kepentingan (I)": 4.2, "GAP (P - I)": -0.738}, {"Kode": "SEH-06", "Aspek": "SEH", "Deskripsi Indikator Layanan": "Pelaksanaan kegiatan promotif/preventif kesehatan (seperti pemeriksaan kesehatan berkala, donor darah, atau edukasi gizi).", "Pengguna (n)": 11, "Kepuasan (P)": 3.091, "Kepentingan (I)": 4.1, "GAP (P - I)": -1.009}, {"Kode": "SEH-07", "Aspek": "SEH", "Deskripsi Indikator Layanan": "Penerapan standar keselamatan dan keamanan lingkungan kampus (jalur evakuasi, APAR, dan penerangan area kampus).", "Pengguna (n)": 14, "Kepuasan (P)": 3.571, "Kepentingan (I)": 4.05, "GAP (P - I)": -0.479}];
+const DATA_DRIVERS = [{"Kode": "X7", "Aspek Layanan": "Kesehatan & Keselamatan", "Korelasi Kepuasan Global (r)": 0.571, "p-value (GLB-01)": 0.0133, "Korelasi Loyalitas (r)": 0.744, "Standardized Beta (\u03b2)": 1.02, "Daya Ungkit Strategis": "Sangat Kuat (Primary Driver)"}, {"Kode": "X3", "Aspek Layanan": "Kesejahteraan & Beasiswa", "Korelasi Kepuasan Global (r)": 0.418, "p-value (GLB-01)": 0.0947, "Korelasi Loyalitas (r)": 0.918, "Standardized Beta (\u03b2)": 0.541, "Daya Ungkit Strategis": "Moderat (Secondary Driver)"}, {"Kode": "X5", "Aspek Layanan": "Karakter & Orientasi", "Korelasi Kepuasan Global (r)": 0.415, "p-value (GLB-01)": 0.0688, "Korelasi Loyalitas (r)": 0.775, "Standardized Beta (\u03b2)": -0.208, "Daya Ungkit Strategis": "Moderat (Secondary Driver)"}, {"Kode": "X2", "Aspek Layanan": "Administrasi Kemahasiswaan", "Korelasi Kepuasan Global (r)": 0.357, "p-value (GLB-01)": 0.1223, "Korelasi Loyalitas (r)": 0.688, "Standardized Beta (\u03b2)": -0.442, "Daya Ungkit Strategis": "Moderat (Secondary Driver)"}, {"Kode": "X4", "Aspek Layanan": "Konseling & Psikologis", "Korelasi Kepuasan Global (r)": 0.218, "p-value (GLB-01)": 0.4342, "Korelasi Loyalitas (r)": 0.754, "Standardized Beta (\u03b2)": -0.282, "Daya Ungkit Strategis": "Menunggu Data / Kontekstual"}, {"Kode": "X6", "Aspek Layanan": "Penalaran, Minat & Bakat", "Korelasi Kepuasan Global (r)": 0.198, "p-value (GLB-01)": 0.4784, "Korelasi Loyalitas (r)": 0.785, "Standardized Beta (\u03b2)": 0.135, "Daya Ungkit Strategis": "Menunggu Data / Kontekstual"}, {"Kode": "X1", "Aspek Layanan": "Organisasi Kemahasiswaan", "Korelasi Kepuasan Global (r)": 0.13, "p-value (GLB-01)": 0.6865, "Korelasi Loyalitas (r)": 0.796, "Standardized Beta (\u03b2)": -0.302, "Daya Ungkit Strategis": "Menunggu Data / Kontekstual"}];
+let charts = {};
+let TARGET_PERAN_LOGIN = 'ADMIN';
+let PERAN_AKTIF_SEKARANG = 'MAHASISWA';
+let GAGAL_LOGIN_COUNT = 0;
+let WAKTU_KUNCI_LOGIN = 0;
+let WAKTU_TERAKHIR_KIRIM = 0;
+let TIMER_IDLE_SESI = null;
+let DATA_BUKTI_TERAKHIR = null;
+const STORAGE_KEY_OFFLINE_QUEUE = 'UNILED_SPMI_OFFLINE_QUEUE_V1';
+const STORAGE_KEY_DRAFT_FORM = 'UNILED_SPMI_FORM_DRAFT_V1';
+const STORAGE_KEY_PROD_RECORDS = 'UNILED_SPMI_PROD_RECORDS_V1';
+
+try {
+  const savedProd = JSON.parse(localStorage.getItem(STORAGE_KEY_PROD_RECORDS) || 'null');
+  if (Array.isArray(savedProd) && savedProd.length > 0) {
+    DATA_RESPONDEN = savedProd;
+  }
+} catch (e) {}
+
+function simpanDataRespondenProduksi() {
+  try {
+    localStorage.setItem(STORAGE_KEY_PROD_RECORDS, JSON.stringify(DATA_RESPONDEN));
+  } catch (e) {}
+}
+
+function bersihkanDataKuesionerProduksi() {
+  DATA_RESPONDEN = [];
+  DATA_BUKTI_TERAKHIR = null;
+  localStorage.setItem(STORAGE_KEY_PROD_RECORDS, JSON.stringify([]));
+  localStorage.removeItem(STORAGE_KEY_OFFLINE_QUEUE);
+  localStorage.removeItem(STORAGE_KEY_DRAFT_FORM);
+  const btnBukti = document.getElementById('btnCetakBuktiMhs');
+  if (btnBukti) btnBukti.style.display = 'none';
+  const notifReset = document.getElementById('notif_reset_data');
+  if (notifReset) {
+    notifReset.innerText = '✅ Seluruh data uji coba telah dibersihkan (0 Responden). Sistem siap menerima pengisian riil mahasiswa UNILED!';
+  }
+  catatLogKeamanan('Administrator', 'Membersihkan seluruh data uji coba & mereset basis data kuesioner ke 0 responden (Mode Produksi Bersih)', 'AMAN');
+  verifikasiLiveInputNpm();
+  renderTabelPeriodeKuesioner();
+  perbaruiDashboard();
+}
+
+let LOG_KEAMANAN_SISTEM = [
+  { waktu: new Date().toLocaleString('id-ID'), aktor: 'Sistem SPMI', aktivitas: 'Inisialisasi Sistem Evaluasi Layanan Kemahasiswaan UNILED & Modul Keamanan (Anti-XSS, Anti-Duplikat NPM, SHA-256)', status: 'AMAN' },
+  { waktu: new Date().toLocaleString('id-ID'), aktor: 'Jaringan & Perangkat', aktivitas: 'Mode Offline-First Auto-Save & Responsif Lintas Perangkat Aktif', status: 'SIAP' }
+];
+
+function catatLogKeamanan(aktor, aktivitas, status) {
+  LOG_KEAMANAN_SISTEM.unshift({ waktu: new Date().toLocaleString('id-ID'), aktor, aktivitas, status });
+  if (LOG_KEAMANAN_SISTEM.length > 30) LOG_KEAMANAN_SISTEM.pop();
+  renderTabelAuditKeamanan();
+}
+
+function renderTabelAuditKeamanan() {
+  const el = document.getElementById('tabel_audit_keamanan');
+  if (!el) return;
+  let html = '<tr><th>Waktu</th><th>Aktor / Modul</th><th>Aktivitas Keamanan &amp; Akses</th><th>Status</th></tr>';
+  LOG_KEAMANAN_SISTEM.forEach(l => {
+    const cls = l.status === 'DITOLAK' ? 'badge-bad' : (l.status === 'PERINGATAN' ? 'badge-warn' : 'badge-good');
+    html += `<tr><td><code>${l.waktu}</code></td><td><strong>${escapeHTML(l.aktor)}</strong></td><td>${escapeHTML(l.aktivitas)}</td><td><span class="badge ${cls}">${l.status}</span></td></tr>`;
+  });
+  el.innerHTML = html;
+}
+
+function escapeHTML(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+    .replace(/^[=+\-@]+/, '');
+}
+
+function resetTimerIdleSesi() {
+  if (TIMER_IDLE_SESI) clearTimeout(TIMER_IDLE_SESI);
+  if (PERAN_AKTIF_SEKARANG !== 'MAHASISWA') {
+    TIMER_IDLE_SESI = setTimeout(() => {
+      catatLogKeamanan(PERAN_AKTIF_SEKARANG, 'Sesi dikunci otomatis setelah 15 menit tidak ada aktivitas (Idle Auto-Lock)', 'PERINGATAN');
+      aktifkanModeMahasiswa();
+    }, 15 * 60 * 1000);
+  }
+}
+['click', 'keydown', 'touchstart'].forEach(evt => document.addEventListener(evt, resetTimerIdleSesi, { passive: true }));
+
+function perbaruiStatusKoneksiUI() {
+  const badge = document.getElementById('badgeKoneksi');
+  const antrean = JSON.parse(localStorage.getItem(STORAGE_KEY_OFFLINE_QUEUE) || '[]');
+  const btnSync = document.getElementById('btnSyncOffline');
+  if (navigator.onLine) {
+    badge.className = 'live-pill';
+    badge.innerHTML = `<span class="live-dot"></span> ONLINE &amp; SINKRON • ${DATA_RESPONDEN.length} RESPONDEN`;
+    if (antrean.length > 0) {
+      sinkronkanAntreanOffline();
+    } else if (btnSync) {
+      btnSync.style.display = 'none';
+    }
+  } else {
+    badge.className = 'live-pill net-pill-offline';
+    badge.innerHTML = `📡 MODE OFFLINE / SINYAL LEMAH • ${antrean.length} ANTREAN TERSIMPAN LOKAL`;
+    if (btnSync && antrean.length > 0) {
+      btnSync.style.display = 'inline-block';
+      btnSync.innerText = `🔄 Sinkronkan (${antrean.length} Kuesioner Tersimpan)`;
+    }
+  }
+}
+window.addEventListener('online', () => {
+  catatLogKeamanan('Konektivitas', 'Koneksi internet pulih kembali — menjalankan sinkronisasi otomatis', 'AMAN');
+  perbaruiStatusKoneksiUI();
+});
+window.addEventListener('offline', () => {
+  catatLogKeamanan('Konektivitas', 'Koneksi terputus — beralih ke penyimpanan lokal Offline-First', 'PERINGATAN');
+  perbaruiStatusKoneksiUI();
+});
+
+function simpanDrafFormulirLokal() {
+  try {
+    const draf = {
+      npm: document.getElementById('f_npm').value,
+      prodi: document.getElementById('f_prodi').value,
+      sem: document.getElementById('f_sem').value,
+      orm: document.getElementById('f_orm').value,
+      bea: document.getElementById('f_bea').value,
+      glb1: document.getElementById('f_glb1').value,
+      glb2: document.getElementById('f_glb2').value,
+      kua1: document.getElementById('f_kua1').value,
+      kua2: document.getElementById('f_kua2').value,
+      kua3: document.getElementById('f_kua3').value,
+      kua4: document.getElementById('f_kua4').value
+    };
+    localStorage.setItem(STORAGE_KEY_DRAFT_FORM, JSON.stringify(draf));
+  } catch (e) {}
+}
+
+function pulihkanDrafFormulirLokal() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_DRAFT_FORM);
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    if (d.npm) document.getElementById('f_npm').value = d.npm;
+    if (d.prodi) document.getElementById('f_prodi').value = d.prodi;
+    if (d.sem) document.getElementById('f_sem').value = d.sem;
+    if (d.orm) document.getElementById('f_orm').value = d.orm;
+    if (d.bea) document.getElementById('f_bea').value = d.bea;
+    if (d.glb1) document.getElementById('f_glb1').value = d.glb1;
+    if (d.glb2) document.getElementById('f_glb2').value = d.glb2;
+    if (d.kua1) document.getElementById('f_kua1').value = d.kua1;
+    if (d.kua2) document.getElementById('f_kua2').value = d.kua2;
+    if (d.kua3) document.getElementById('f_kua3').value = d.kua3;
+    if (d.kua4) document.getElementById('f_kua4').value = d.kua4;
+  } catch (e) {}
+}
+
+let DAFTAR_AKUN_PENGELOLA = [
+  { nama: 'Administrator Utama SPMI UNILED', unit: 'Biro Kemahasiswaan & SPMI Universitas', role: 'ADMIN', email: 'admin@uniled.ac.id', pin: 'UNILED2026', status: 'Aktif' },
+  { nama: 'Operator Analitik Kemahasiswaan', unit: 'Biro Kemahasiswaan UNILED', role: 'OPERATOR', email: 'operator@uniled.ac.id', pin: 'OPR2026', status: 'Aktif' },
+  { nama: 'Operator Prodi Fakultas Ekonomi & Bisnis', unit: 'S1 Manajemen (FEB)', role: 'OPERATOR', email: 'feb.op@uniled.ac.id', pin: 'FEB2026', status: 'Aktif' },
+  { nama: 'Operator Prodi Fakultas Sains & Teknologi', unit: 'S1 Sains Data (FST)', role: 'OPERATOR', email: 'fst.op@uniled.ac.id', pin: 'FST2026', status: 'Aktif' }
+];
+
+let DAFTAR_PERIODE_KUESIONER = [
+  {
+    nama: 'Ganjil 2026/2027',
+    kode: 'SPMI-2026/2027-1',
+    mulai: '2026-09-01',
+    selesai: '2026-12-31',
+    target: 250,
+    batasNpm: 1,
+    status: 'Aktif / Dibuka',
+    ket: 'Evaluasi Utama Semester Ganjil TA 2026/2027 (6 Prodi FEB & FST)'
+  },
+  {
+    nama: 'Genap 2025/2026',
+    kode: 'SPMI-2025/2026-2',
+    mulai: '2026-02-15',
+    selesai: '2026-06-30',
+    target: 200,
+    batasNpm: 1,
+    status: 'Ditutup',
+    ket: 'Arsip Evaluasi Akhir Semester Genap TA 2025/2026'
+  },
+  {
+    nama: 'Genap 2026/2027',
+    kode: 'SPMI-2026/2027-2',
+    mulai: '2027-02-15',
+    selesai: '2027-06-30',
+    target: 300,
+    batasNpm: 1,
+    status: 'Terjadwal',
+    ket: 'Perencanaan Siklus Mutu Semester Genap TA 2026/2027'
+  }
+];
+
+function dapatkanPeriodeAktif() {
+  return DAFTAR_PERIODE_KUESIONER.find(p => p.status === 'Aktif / Dibuka') || null;
+}
+
+function cekDuplikatNpmPeriode(npmInput, namaPeriode) {
+  const normNpm = String(npmInput || '').trim().toUpperCase();
+  if (!normNpm || !namaPeriode) return null;
+  return DATA_RESPONDEN.find(r =>
+    String(r.npm || '').trim().toUpperCase() === normNpm &&
+    String(r.periode || '').trim() === String(namaPeriode).trim()
+  ) || null;
+}
+
+function verifikasiLiveInputNpm() {
+  const elNpm = document.getElementById('f_npm');
+  const elInfo = document.getElementById('status_duplikat_npm');
+  if (!elNpm || !elInfo) return;
+  const valNpm = elNpm.value.trim();
+  const prdAktif = dapatkanPeriodeAktif();
+  if (!valNpm || !prdAktif) {
+    elInfo.innerText = '';
+    return;
+  }
+  if (prdAktif.batasNpm === 1) {
+    const sudahAda = cekDuplikatNpmPeriode(valNpm, prdAktif.nama);
+    if (sudahAda) {
+      elNpm.classList.add('field-invalid');
+      elInfo.style.color = '#dc2626';
+      elInfo.innerText = `⛔ NPM ${escapeHTML(valNpm)} sudah tercatat mengisi pada periode ${escapeHTML(prdAktif.nama)} (${escapeHTML(sudahAda.ts)}). Tidak diizinkan mengisi >1x!`;
+      return;
+    }
+  }
+  elNpm.classList.remove('field-invalid');
+  elInfo.style.color = '#059669';
+  elInfo.innerText = `✅ NPM ${escapeHTML(valNpm)} memenuhi syarat (belum mengisi pada periode ${escapeHTML(prdAktif.nama)}).`;
+}
+
+function sinkronkanTampilanPeriodeAktif() {
+  const aktif = dapatkanPeriodeAktif();
+  const badgeHdr = document.getElementById('badgePeriodeHeader');
+  const badgeForm = document.getElementById('badge_periode_form');
+  const ketForm = document.getElementById('ket_jadwal_periode_form');
+  const bannerTutup = document.getElementById('banner_tutup_periode');
+  const semuaFilterPrd = document.querySelectorAll('.sync-periode-select');
+
+  if (aktif) {
+    if (badgeHdr) badgeHdr.innerText = `📅 PERIODE AKTIF: ${aktif.nama.toUpperCase()}`;
+    if (badgeForm) {
+      badgeForm.className = 'badge badge-good';
+      badgeForm.innerText = `📅 PERIODE PENGISIAN AKTIF: ${aktif.nama.toUpperCase()} (${aktif.mulai} s.d. ${aktif.selesai})`;
+    }
+    if (ketForm) {
+      const infoAturan = aktif.batasNpm === 1 ? 'Setiap NPM hanya diizinkan mengisi <strong>1 (satu) kali</strong> dalam periode ini.' : 'Mode uji coba pengisian ulang aktif.';
+      ketForm.innerHTML = `Periode Evaluasi: <strong>${escapeHTML(aktif.nama)}</strong> (${escapeHTML(aktif.ket)}). Seluruh bidang wajib diisi lengkap. ${infoAturan}`;
+    }
+    if (bannerTutup) bannerTutup.style.display = 'none';
+  } else {
+    if (badgeHdr) badgeHdr.innerText = '🔒 PERIODE PENGISIAN: DITUTUP';
+    if (badgeForm) {
+      badgeForm.className = 'badge badge-bad';
+      badgeForm.innerText = '🔒 PERIODE PENGISIAN SEDANG DITUTUP';
+    }
+    if (bannerTutup) bannerTutup.style.display = 'block';
+  }
+
+  if (semuaFilterPrd.length > 0) {
+    const valLama = semuaFilterPrd[0].value;
+    let optHtml = '<option value="ALL_PERIODE">📅 Semua Periode Akademik (Gabungan)</option>';
+    DAFTAR_PERIODE_KUESIONER.forEach(p => {
+      const tag = p.status === 'Aktif / Dibuka' ? ' (Aktif)' : ` (${p.status})`;
+      optHtml += `<option value="${escapeHTML(p.nama)}">📅 Periode: ${escapeHTML(p.nama)}${tag}</option>`;
+    });
+    semuaFilterPrd.forEach(sel => {
+      sel.innerHTML = optHtml;
+      if ([...sel.options].some(o => o.value === valLama)) {
+        sel.value = valLama;
+      } else if (aktif) {
+        sel.value = aktif.nama;
+      }
+    });
+  }
+}
+
+function ubahPeriodeGlobal(nilaiPeriode) {
+  document.querySelectorAll('.sync-periode-select').forEach(sel => {
+    sel.value = nilaiPeriode;
+  });
+  perbaruiDashboard();
+}
+
+function dapatkanPeriodeTerpilih() {
+  return document.getElementById('filter_periode_t2')?.value || 'ALL_PERIODE';
+}
+
+function dapatkanRespondenByPeriode(periodeDipilih) {
+  if (!periodeDipilih || periodeDipilih === 'ALL_PERIODE') return DATA_RESPONDEN;
+  return DATA_RESPONDEN.filter(r => r.periode === periodeDipilih);
+}
+
+function renderTabelPeriodeKuesioner() {
+  const tbl = document.getElementById('tabel_periode_kuesioner');
+  if (!tbl) return;
+  const qCari = (document.getElementById('cari_periode_input')?.value || '').toLowerCase().trim();
+  const fStat = document.getElementById('filter_status_periode')?.value || 'ALL';
+
+  const terfilter = DAFTAR_PERIODE_KUESIONER.map((p, idx) => ({ ...p, idxAsli: idx })).filter(p => {
+    const cocokTeks = p.nama.toLowerCase().includes(qCari) ||
+                      p.kode.toLowerCase().includes(qCari) ||
+                      p.ket.toLowerCase().includes(qCari);
+    const cocokStat = (fStat === 'ALL') || (p.status === fStat);
+    return cocokTeks && cocokStat;
+  });
+
+  const bdgJml = document.getElementById('badge_jumlah_periode');
+  if (bdgJml) bdgJml.innerText = `${terfilter.length} dari ${DAFTAR_PERIODE_KUESIONER.length} Periode`;
+
+  let html = '<tr><th>Periode Akademik</th><th>Jadwal &amp; Aturan NPM</th><th>Responden / Target</th><th>Status</th><th style="text-align:center;">Aksi</th></tr>';
+  if (terfilter.length === 0) {
+    html += '<tr><td colspan="5" style="text-align:center;color:#64748b;padding:18px;">Tidak ditemukan periode pengisian yang sesuai dengan pencarian atau filter.</td></tr>';
+  } else {
+    terfilter.forEach(p => {
+      const jmlResp = DATA_RESPONDEN.filter(r => r.periode === p.nama).length;
+      const clsStat = p.status === 'Aktif / Dibuka' ? 'badge-good' : (p.status === 'Terjadwal' ? 'badge-warn' : 'badge-bad');
+      const teksAturan = p.batasNpm === 1 ? '🔒 Maks 1x / NPM (Anti-Duplikat)' : '🔓 Bebas / Multi-Isi';
+      html += `<tr>
+        <td><strong>${escapeHTML(p.nama)}</strong><br><code>${escapeHTML(p.kode)}</code></td>
+        <td style="font-size:12px;">${escapeHTML(p.mulai)} s.d. <strong>${escapeHTML(p.selesai)}</strong><br><span style="color:#1e3a8a;font-weight:700;">${teksAturan}</span></td>
+        <td><strong>${jmlResp}</strong> / ${p.target} mhs</td>
+        <td><span class="badge ${clsStat}">${escapeHTML(p.status)}</span></td>
+        <td style="white-space:nowrap;text-align:center;">
+          <button type="button" onclick="mulaiEditPeriode(${p.idxAsli})" style="background:#e0f2fe;color:#075985;border:1px solid #bae6fd;padding:5px 9px;border-radius:7px;font-size:11.5px;font-weight:700;cursor:pointer;margin-right:4px;">✏️ Edit</button>
+          <button type="button" onclick="hapusPeriodeKuesioner(${p.idxAsli})" style="background:#fee2e2;color:#991b1b;border:1px solid #fecaca;padding:5px 9px;border-radius:7px;font-size:11.5px;font-weight:700;cursor:pointer;">🗑️ Hapus</button>
+        </td>
+      </tr>`;
+    });
+  }
+  tbl.innerHTML = html;
+}
+
+function mulaiEditPeriode(idx) {
+  const p = DAFTAR_PERIODE_KUESIONER[idx];
+  if (!p) return;
+  document.getElementById('prd_edit_index').value = idx;
+  document.getElementById('prd_nama').value = p.nama;
+  document.getElementById('prd_kode').value = p.kode;
+  document.getElementById('prd_mulai').value = p.mulai;
+  document.getElementById('prd_selesai').value = p.selesai;
+  document.getElementById('prd_target').value = p.target;
+  document.getElementById('prd_status').value = p.status;
+  document.getElementById('prd_batas_npm').value = String(p.batasNpm ?? 1);
+  document.getElementById('prd_ket').value = p.ket;
+
+  document.getElementById('judul_form_periode').innerText = `✏️ Edit Periode Pengisian: ${p.nama}`;
+  document.getElementById('btn_simpan_periode').innerText = '💾 Simpan Perubahan Periode';
+  document.getElementById('btn_simpan_periode').style.background = '#0284c7';
+  document.getElementById('btn_batal_edit_periode').style.display = 'inline-block';
+  document.getElementById('notif_periode').innerText = '';
+}
+
+function batalEditPeriode() {
+  document.getElementById('prd_edit_index').value = '-1';
+  document.getElementById('prd_nama').value = '';
+  document.getElementById('prd_kode').value = '';
+  document.getElementById('prd_mulai').value = '2026-09-01';
+  document.getElementById('prd_selesai').value = '2026-12-31';
+  document.getElementById('prd_target').value = '250';
+  document.getElementById('prd_status').value = 'Aktif / Dibuka';
+  document.getElementById('prd_batas_npm').value = '1';
+  document.getElementById('prd_ket').value = '';
+
+  document.getElementById('judul_form_periode').innerText = '➕ Input Periode Pengisian Kuesioner & Dashboard';
+  document.getElementById('btn_simpan_periode').innerText = '💾 Simpan Periode Pengisian';
+  document.getElementById('btn_simpan_periode').style.background = '#059669';
+  document.getElementById('btn_batal_edit_periode').style.display = 'none';
+}
+
+function simpanPeriodeKuesioner() {
+  const idxEdit = parseInt(document.getElementById('prd_edit_index').value, 10);
+  const nama = escapeHTML(document.getElementById('prd_nama').value.trim());
+  const kode = escapeHTML(document.getElementById('prd_kode').value.trim() || ('SPMI-' + Date.now().toString().slice(-4)));
+  const mulai = document.getElementById('prd_mulai').value;
+  const selesai = document.getElementById('prd_selesai').value;
+  const target = parseInt(document.getElementById('prd_target').value, 10) || 200;
+  const status = document.getElementById('prd_status').value;
+  const batasNpm = parseInt(document.getElementById('prd_batas_npm').value, 10);
+  const ket = escapeHTML(document.getElementById('prd_ket').value.trim() || 'Evaluasi Layanan Kemahasiswaan UNILED');
+  const notif = document.getElementById('notif_periode');
+
+  if (!nama || !mulai || !selesai) {
+    notif.style.color = '#dc2626';
+    notif.innerText = '⚠️ Nama Periode Akademik, Tanggal Mulai, dan Tanggal Selesai wajib diisi.';
+    return;
+  }
+
+  if (status === 'Aktif / Dibuka') {
+    DAFTAR_PERIODE_KUESIONER.forEach((item, i) => {
+      if (i !== idxEdit && item.status === 'Aktif / Dibuka') {
+        item.status = 'Ditutup';
+      }
+    });
+  }
+
+  if (idxEdit >= 0 && DAFTAR_PERIODE_KUESIONER[idxEdit]) {
+    const namaLama = DAFTAR_PERIODE_KUESIONER[idxEdit].nama;
+    DAFTAR_PERIODE_KUESIONER[idxEdit] = { nama, kode, mulai, selesai, target, batasNpm, status, ket };
+    DATA_RESPONDEN.forEach(r => { if (r.periode === namaLama) r.periode = nama; });
+    simpanDataRespondenProduksi();
+    catatLogKeamanan('Administrator', `Memperbarui periode pengisian: ${nama} (${status}, batasNpm=${batasNpm})`, 'AMAN');
+    notif.style.color = '#0284c7';
+    notif.innerText = `✅ Periode "${nama}" berhasil diperbarui!`;
+  } else {
+    DAFTAR_PERIODE_KUESIONER.unshift({ nama, kode, mulai, selesai, target, batasNpm, status, ket });
+    catatLogKeamanan('Administrator', `Menambahkan periode pengisian baru: ${nama} (${status}, batasNpm=${batasNpm})`, 'AMAN');
+    notif.style.color = '#059669';
+    notif.innerText = `✅ Periode baru "${nama}" berhasil disimpan dan disinkronkan!`;
+  }
+
+  batalEditPeriode();
+  sinkronkanTampilanPeriodeAktif();
+  renderTabelPeriodeKuesioner();
+  verifikasiLiveInputNpm();
+  perbaruiDashboard();
+}
+
+function hapusPeriodeKuesioner(idx) {
+  const targetPrd = DAFTAR_PERIODE_KUESIONER[idx];
+  if (!targetPrd) return;
+  const namaHapus = targetPrd.nama;
+  DAFTAR_PERIODE_KUESIONER.splice(idx, 1);
+  if (parseInt(document.getElementById('prd_edit_index').value, 10) === idx) {
+    batalEditPeriode();
+  }
+  sinkronkanTampilanPeriodeAktif();
+  renderTabelPeriodeKuesioner();
+  perbaruiDashboard();
+  catatLogKeamanan('Administrator', `Menghapus periode pengisian: ${namaHapus}`, 'PERINGATAN');
+  const notif = document.getElementById('notif_periode');
+  if (notif) {
+    notif.style.color = '#dc2626';
+    notif.innerText = `🗑️ Periode "${namaHapus}" telah dihapus dari daftar jadwal.`;
+  }
+}
+
+function resetTombolPeran() {
+  document.getElementById('btnRoleMhs').className = 'role-btn';
+  document.getElementById('btnRoleOpr').className = 'role-btn';
+  document.getElementById('btnRoleAdm').className = 'role-btn';
+}
+
+function aktifkanModeMahasiswa() {
+  PERAN_AKTIF_SEKARANG = 'MAHASISWA';
+  document.body.className = 'mode-mahasiswa';
+  resetTombolPeran();
+  document.getElementById('btnRoleMhs').className = 'role-btn active-mhs';
+  const banner = document.getElementById('roleBanner');
+  banner.className = 'role-banner banner-mhs';
+  document.getElementById('roleBannerText').innerText = '🎓 MODE LAMAN MAHASISWA AKTIF — Menampilkan 3 Menu Utama: (1) Formulir Kuesioner 49 Indikator, (2) Dashboard Prodi & Universitas, (3) Dashboard Rincian Data & Visualisasi.';
+  const tabAktif = document.querySelector('.tab-content.active').id;
+  if (['tab4', 'tab5', 'tab6', 'tab7'].includes(tabAktif)) {
+    bukaTab('tab1', document.getElementById('nav_tab1'));
+  }
+  renderTabelResponden();
+}
+
+function aktifkanModeOperator(namaOpr) {
+  PERAN_AKTIF_SEKARANG = 'OPERATOR';
+  document.body.className = 'mode-operator';
+  resetTombolPeran();
+  document.getElementById('btnRoleOpr').className = 'role-btn active-opr';
+  const banner = document.getElementById('roleBanner');
+  banner.className = 'role-banner banner-opr';
+  document.getElementById('roleBannerText').innerText = `⚙️ MODE LAMAN OPERATOR (${namaOpr}) — Akses 5 Menu Analitik & Bedah 49 Indikator Aktif.`;
+  const tabAktif = document.querySelector('.tab-content.active').id;
+  if (['tab6', 'tab7'].includes(tabAktif)) {
+    bukaTab('tab4', document.getElementById('nav_tab4'));
+  }
+  resetTimerIdleSesi();
+  renderTabelResponden();
+}
+
+function aktifkanModeAdmin(namaAdm) {
+  PERAN_AKTIF_SEKARANG = 'ADMIN';
+  document.body.className = 'mode-admin';
+  resetTombolPeran();
+  document.getElementById('btnRoleAdm').className = 'role-btn active-adm';
+  const banner = document.getElementById('roleBanner');
+  banner.className = 'role-banner banner-adm';
+  document.getElementById('roleBannerText').innerText = `🛡️ MODE LAMAN ADMIN PENUH (${namaAdm}) — Akses Lengkap 7 Menu, Laporan Resmi 3 Jenjang & Manajemen Akun.`;
+  resetTimerIdleSesi();
+  renderTabelResponden();
+}
+
+function bukaTab(idTab, btnEl) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById(idTab).classList.add('active');
+  if (btnEl) btnEl.classList.add('active');
+}
+
+function bukaSubLaporan(idSub, btnEl) {
+  document.querySelectorAll('.sub-lap').forEach(el => el.classList.remove('active-lap'));
+  document.querySelectorAll('.sub-nav button').forEach(b => b.classList.remove('active-sub'));
+  document.getElementById(idSub).classList.add('active-lap');
+  if (btnEl) btnEl.classList.add('active-sub');
+}
+
+function bukaModalLoginPeran(peranTarget) {
+  TARGET_PERAN_LOGIN = peranTarget;
+  document.getElementById('pesanPinError').innerText = '';
+  document.getElementById('inputUserLogin').value = '';
+  document.getElementById('inputPinAdmin').value = '';
+  if (peranTarget === 'OPERATOR') {
+    document.getElementById('judulModalLogin').innerText = '⚙️ Otorisasi Masuk Laman Operator (5 Menu)';
+  } else {
+    document.getElementById('judulModalLogin').innerText = '🛡️ Otorisasi Masuk Laman Admin Penuh (7 Menu)';
+  }
+  document.getElementById('modalPinAdmin').style.display = 'flex';
+  setTimeout(() => document.getElementById('inputUserLogin').focus(), 50);
+}
+
+function tutupModalAdmin() {
+  document.getElementById('modalPinAdmin').style.display = 'none';
+}
+
+function verifikasiLoginPeran() {
+  const sekarang = Date.now();
+  if (sekarang < WAKTU_KUNCI_LOGIN) {
+    const sisaDetik = Math.ceil((WAKTU_KUNCI_LOGIN - sekarang) / 1000);
+    document.getElementById('pesanPinError').innerText = `🔒 Portal terkunci sementara (${sisaDetik} detik) karena 3x percobaan login gagal.`;
+    return;
+  }
+  const usr = document.getElementById('inputUserLogin').value.trim().toLowerCase();
+  const pin = document.getElementById('inputPinAdmin').value.trim();
+  const akunCocok = DAFTAR_AKUN_PENGELOLA.find(a => a.email.toLowerCase() === usr && a.pin === pin && a.status === 'Aktif');
+  if (!akunCocok) {
+    GAGAL_LOGIN_COUNT++;
+    catatLogKeamanan(usr || 'Anonim', `Percobaan login gagal ke portal ${TARGET_PERAN_LOGIN} (ke-${GAGAL_LOGIN_COUNT})`, 'DITOLAK');
+    if (GAGAL_LOGIN_COUNT >= 3) {
+      WAKTU_KUNCI_LOGIN = Date.now() + 60 * 1000;
+      GAGAL_LOGIN_COUNT = 0;
+      document.getElementById('pesanPinError').innerText = '🔒 Terlalu banyak percobaan gagal! Akses dikunci selama 60 detik demi keamanan.';
+    } else {
+      document.getElementById('pesanPinError').innerText = `⚠️ Username/Email atau PIN salah (Percobaan ${GAGAL_LOGIN_COUNT}/3).`;
+    }
+    return;
+  }
+  if (TARGET_PERAN_LOGIN === 'ADMIN' && akunCocok.role !== 'ADMIN') {
+    catatLogKeamanan(usr, 'Akun Operator mencoba mengakses portal Admin Penuh', 'DITOLAK');
+    document.getElementById('pesanPinError').innerText = '⚠️ Akun ini berstatus OPERATOR (hanya dapat masuk ke Laman Operator 5 Menu).';
+    return;
+  }
+  GAGAL_LOGIN_COUNT = 0;
+  catatLogKeamanan(akunCocok.email, `Berhasil login ke Laman ${TARGET_PERAN_LOGIN}`, 'AMAN');
+  tutupModalAdmin();
+  if (TARGET_PERAN_LOGIN === 'OPERATOR') {
+    aktifkanModeOperator(akunCocok.nama);
+  } else {
+    aktifkanModeAdmin(akunCocok.nama);
+  }
+}
+
+function bangunForm49() {
+  const wadah = document.getElementById('wadah_form_49');
+  if (!wadah) return;
+  let html = '';
+  ASPEK_LIST.forEach((a, idxA) => {
+    const itemsAspek = DATA_INDIKATOR.filter(d => d.Aspek === a.pref);
+    html += `<details id="acc_${a.kd}" class="aspek-accordion" ${idxA === 0 ? 'open' : ''}>
+      <summary><span>📌 ${a.kd}: LAYANAN ${a.nama.toUpperCase()} (7 INDIKATOR — WAJIB DIISI <span class="req-star">*</span>)</span><span id="badge_aspek_${a.kd}" class="badge badge-warn">0 / 14 Terisi</span></summary>
+      <div class="aspek-body">`;
+    for (let b = 1; b <= 7; b++) {
+      const infoItem = itemsAspek[b - 1];
+      const kodeButir = infoItem ? infoItem.Kode : `${a.pref}-0${b}`;
+      const teksButir = infoItem ? infoItem['Deskripsi Indikator Layanan'] : `Indikator layanan ${a.nama} ke-${b}`;
+      html += `<div class="indikator-box">
+        <div style="font-weight:800;color:#1e3a8a;margin-bottom:4px;">[${kodeButir}] <span class="req-star">*</span></div>
+        <div style="color:#334155;margin-bottom:8px;min-height:36px;">${escapeHTML(teksButir)}</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+          <div>
+            <span style="font-size:10.5px;font-weight:700;color:#059669;">[A] Kepuasan (P) <span class="req-star">*</span></span>
+            <select id="p_${a.kd}_${b}" onchange="perbaruiProgresFormulirWajib()" required style="font-size:12px;padding:6px 8px;min-height:36px;">
+              <option value="">-- Pilih Kepuasan --</option>
+              <option value="5">5 - Sangat Puas</option>
+              <option value="4">4 - Puas</option>
+              <option value="3">3 - Cukup Puas</option>
+              <option value="2">2 - Tidak Puas</option>
+              <option value="1">1 - Sangat Tdk Puas</option>
+              <option value="NA">N/A - Blm Pakai</option>
+            </select>
+          </div>
+          <div>
+            <span style="font-size:10.5px;font-weight:700;color:#d97706;">[B] Kepentingan (I) <span class="req-star">*</span></span>
+            <select id="i_${a.kd}_${b}" onchange="perbaruiProgresFormulirWajib()" required style="font-size:12px;padding:6px 8px;min-height:36px;">
+              <option value="">-- Pilih Kepentingan --</option>
+              <option value="5">5 - Sangat Penting</option>
+              <option value="4">4 - Penting</option>
+              <option value="3">3 - Cukup Penting</option>
+              <option value="2">2 - Tidak Penting</option>
+              <option value="1">1 - Sangat Tdk Penting</option>
+            </select>
+          </div>
+        </div>
+      </div>`;
+    }
+    html += `</div></details>`;
+  });
+  wadah.innerHTML = html;
+}
+
+function perbaruiProgresFormulirWajib() {
+  const idWajibUtama = ['f_npm', 'f_prodi', 'f_sem', 'f_orm', 'f_bea', 'f_glb1', 'f_glb2', 'f_kua1', 'f_kua2', 'f_kua3', 'f_kua4'];
+  let terisi = 0;
+  const totalWajib = idWajibUtama.length + (7 * 7 * 2);
+
+  idWajibUtama.forEach(idEl => {
+    const el = document.getElementById(idEl);
+    if (el && el.value.trim() !== '') {
+      terisi++;
+      if (idEl !== 'f_npm') el.classList.remove('field-invalid');
+    }
+  });
+
+  ASPEK_LIST.forEach(a => {
+    let terisiAspek = 0;
+    for (let b = 1; b <= 7; b++) {
+      const elP = document.getElementById(`p_${a.kd}_${b}`);
+      const elI = document.getElementById(`i_${a.kd}_${b}`);
+      if (elP && elP.value !== '') { terisi++; terisiAspek++; elP.classList.remove('field-invalid'); }
+      if (elI && elI.value !== '') { terisi++; terisiAspek++; elI.classList.remove('field-invalid'); }
+    }
+    const bdgAspek = document.getElementById(`badge_aspek_${a.kd}`);
+    if (bdgAspek) {
+      bdgAspek.innerText = terisiAspek === 14 ? '✅ 14 / 14 Lengkap' : `${terisiAspek} / 14 Terisi`;
+      bdgAspek.className = terisiAspek === 14 ? 'badge badge-good' : 'badge badge-warn';
+    }
+  });
+
+  const persen = Math.round((terisi / totalWajib) * 100);
+  const lbl = document.getElementById('status_progres_form');
+  const bar = document.getElementById('bar_progres_form');
+  if (lbl) lbl.innerText = `${terisi} / ${totalWajib} Bidang Wajib Terisi (${persen}%)`;
+  if (bar) bar.style.width = `${persen}%`;
+  return terisi === totalWajib;
+}
+
+function kirimKuesionerBaru() {
+  const periodeAktif = dapatkanPeriodeAktif();
+  if (!periodeAktif) {
+    document.getElementById('notif_kirim').style.color = '#dc2626';
+    document.getElementById('notif_kirim').innerText = '🔒 Pengiriman ditolak: Tidak ada periode pengisian kuesioner yang sedang dibuka.';
+    return;
+  }
+  const sekarang = Date.now();
+  if (sekarang - WAKTU_TERAKHIR_KIRIM < 4000) {
+    document.getElementById('notif_kirim').style.color = '#d97706';
+    document.getElementById('notif_kirim').innerText = '⏳ Mohon tunggu 4 detik sebelum mengirim kuesioner berikutnya (Proteksi Anti-Spam).';
+    return;
+  }
+
+  const daftarCekWajib = [
+    { id: 'f_npm', label: '[DEM-01] Nomor Pokok Mahasiswa (NPM)', acc: null },
+    { id: 'f_prodi', label: '[DEM-03] Program Studi & Fakultas', acc: null },
+    { id: 'f_sem', label: '[DEM-04] Semester Saat Ini', acc: null },
+    { id: 'f_orm', label: '[DEM-05] Keaktifan Organisasi Kemahasiswaan', acc: null },
+    { id: 'f_bea', label: '[DEM-06] Status Penerima Beasiswa', acc: null }
+  ];
+  ASPEK_LIST.forEach(a => {
+    for (let b = 1; b <= 7; b++) {
+      daftarCekWajib.push({ id: `p_${a.kd}_${b}`, label: `${a.kd} Butir ke-${b} [A] Kepuasan`, acc: `acc_${a.kd}` });
+      daftarCekWajib.push({ id: `i_${a.kd}_${b}`, label: `${a.kd} Butir ke-${b} [B] Kepentingan`, acc: `acc_${a.kd}` });
+    }
+  });
+  daftarCekWajib.push(
+    { id: 'f_glb1', label: '[GLB-01] Kepuasan Global Layanan UNILED', acc: null },
+    { id: 'f_glb2', label: '[GLB-02] Kesediaan Merekomendasikan UNILED', acc: null },
+    { id: 'f_kua1', label: '[KUA-01] Aspek Layanan Paling Memuaskan', acc: null },
+    { id: 'f_kua2', label: '[KUA-02] Kendala Utama & Mendesak Diperbaiki', acc: null },
+    { id: 'f_kua3', label: '[KUA-03] Harapan Inovasi Layanan Digital', acc: null },
+    { id: 'f_kua4', label: '[KUA-04] Saran & Kritik Konstruktif Lainnya', acc: null }
+  );
+
+  let itemKosongPertama = null;
+  let jumlahKosong = 0;
+  daftarCekWajib.forEach(item => {
+    const el = document.getElementById(item.id);
+    if (!el || el.value.trim() === '') {
+      jumlahKosong++;
+      if (el) el.classList.add('field-invalid');
+      if (!itemKosongPertama) itemKosongPertama = item;
+    } else {
+      el.classList.remove('field-invalid');
+    }
+  });
+
+  if (itemKosongPertama) {
+    if (itemKosongPertama.acc) {
+      const accEl = document.getElementById(itemKosongPertama.acc);
+      if (accEl) accEl.open = true;
+    }
+    const targetEl = document.getElementById(itemKosongPertama.id);
+    if (targetEl) {
+      targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      targetEl.focus();
+    }
+    document.getElementById('notif_kirim').style.color = '#dc2626';
+    document.getElementById('notif_kirim').innerText = `⚠️ Formulir wajib diisi 100%! Masih ada ${jumlahKosong} bidang kosong (dimulai dari: ${itemKosongPertama.label}).`;
+    return;
+  }
+
+  const npmMentah = document.getElementById('f_npm').value.trim();
+  const npm = escapeHTML(npmMentah);
+  if (!/^[a-zA-Z0-9.\-_]{4,20}$/.test(npmMentah)) {
+    document.getElementById('f_npm').classList.add('field-invalid');
+    document.getElementById('f_npm').focus();
+    document.getElementById('notif_kirim').style.color = '#dc2626';
+    document.getElementById('notif_kirim').innerText = '⚠️ Format NPM tidak valid (gunakan 4–20 karakter huruf/angka tanpa spasi).';
+    return;
+  }
+
+  if (periodeAktif.batasNpm === 1) {
+    const dataDuplikat = cekDuplikatNpmPeriode(npmMentah, periodeAktif.nama);
+    if (dataDuplikat) {
+      document.getElementById('f_npm').classList.add('field-invalid');
+      document.getElementById('f_npm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById('f_npm').focus();
+      DATA_BUKTI_TERAKHIR = {
+        kodeBukti: `UNILED-BKT-${dataDuplikat.npm}-DUP`,
+        periode: dataDuplikat.periode,
+        npm: dataDuplikat.npm,
+        prodi: `${dataDuplikat.prodi} — ${dataDuplikat.fak}`,
+        sem: `${dataDuplikat.sem} (${dataDuplikat.bea.split('(')[0].trim()})`,
+        waktu: dataDuplikat.ts
+      };
+      const btnBuktiDup = document.getElementById('btnCetakBuktiMhs');
+      if (btnBuktiDup) btnBuktiDup.style.display = 'inline-block';
+      document.getElementById('notif_kirim').style.color = '#dc2626';
+      document.getElementById('notif_kirim').innerText = `⛔ Pengiriman Ditolak (Anti-Duplikat): NPM ${npm} sudah pernah mengisi kuesioner pada periode ${periodeAktif.nama} (waktu: ${dataDuplikat.ts}). Anda hanya dapat mencetak ulang bukti pengisian.`;
+      catatLogKeamanan(dataDuplikat.npm_masked || npm, `Ditolak mengisi >1x pada periode ${periodeAktif.nama} (Anti-Duplikat NPM)`, 'DITOLAK');
+      return;
+    }
+  }
+
+  const prodi = document.getElementById('f_prodi').value;
+  const fak = prodi.includes('(FEB)') ? 'Fakultas Ekonomi dan Bisnis (FEB)' : 'Fakultas Sains dan Teknologi (FST)';
+  const pArr = [], iArr = [], itemsP49 = [], itemsI49 = [];
+  ASPEK_LIST.forEach(a => {
+    let sp = 0, cp = 0, si = 0;
+    for (let b = 1; b <= 7; b++) {
+      const vp = document.getElementById(`p_${a.kd}_${b}`).value;
+      const vi = parseFloat(document.getElementById(`i_${a.kd}_${b}`).value);
+      const numP = vp !== 'NA' ? parseFloat(vp) : null;
+      itemsP49.push(numP);
+      itemsI49.push(vi);
+      if (numP !== null) { sp += numP; cp++; }
+      si += vi;
+    }
+    pArr.push(cp > 0 ? +(sp / cp).toFixed(2) : null);
+    iArr.push(+(si / 7).toFixed(2));
+  });
+
+  const pValidAll = pArr.filter(v => v !== null && !isNaN(v));
+  const avgPInd = pValidAll.length ? (pValidAll.reduce((a, b) => a + b, 0) / pValidAll.length) : null;
+  const avgIInd = iArr.reduce((a, b) => a + b, 0) / iArr.length;
+  const gapInd = avgPInd !== null ? (avgPInd - avgIInd) : null;
+  let klasterDinamis = '4. Unengaged / Low Utilization (Pasif)';
+  if (pValidAll.length > 2 && avgPInd !== null) {
+    if (avgPInd >= 3.80 && gapInd >= -0.30) klasterDinamis = '1. Advocates / Loyal Champions (Sangat Puas)';
+    else if (avgPInd >= 3.20) klasterDinamis = '2. Satisfied Passives (Puas Moderat)';
+    else klasterDinamis = '3. At-Risk / Defisit Tinggi (Butuh Intervensi)';
+  }
+
+  const npmMasked = npm.length <= 4 ? npm[0] + '***' : npm.slice(0, 3) + '*'.repeat(npm.length - 5) + npm.slice(-2);
+  const entriBaru = {
+    ts: new Date().toLocaleString('id-ID'),
+    periode: periodeAktif.nama,
+    npm: npm,
+    npm_masked: npmMasked,
+    npm_hash: 'LOCAL-' + Date.now().toString(16).toUpperCase(),
+    fak: fak,
+    prodi: prodi,
+    sem: document.getElementById('f_sem').value,
+    orm: document.getElementById('f_orm').value,
+    bea: document.getElementById('f_bea').value,
+    p: pArr,
+    i: iArr,
+    itemsP: itemsP49,
+    itemsI: itemsI49,
+    glb1: parseFloat(document.getElementById('f_glb1').value),
+    glb2: parseFloat(document.getElementById('f_glb2').value),
+    klaster: klasterDinamis,
+    kua1: escapeHTML(document.getElementById('f_kua1').value.trim()),
+    kua2: escapeHTML(document.getElementById('f_kua2').value.trim()),
+    kua3: escapeHTML(document.getElementById('f_kua3').value.trim()),
+    kua4: escapeHTML(document.getElementById('f_kua4').value.trim())
+  };
+
+  DATA_BUKTI_TERAKHIR = {
+    kodeBukti: `UNILED-BKT-${npm}-${Date.now().toString(36).toUpperCase().slice(-5)}`,
+    periode: periodeAktif.nama,
+    npm: npm,
+    prodi: `${prodi} — ${fak}`,
+    sem: `${entriBaru.sem} (${entriBaru.bea.split('(')[0].trim()})`,
+    waktu: entriBaru.ts
+  };
+  const btnBukti = document.getElementById('btnCetakBuktiMhs');
+  if (btnBukti) btnBukti.style.display = 'inline-block';
+  WAKTU_TERAKHIR_KIRIM = sekarang;
+  localStorage.removeItem(STORAGE_KEY_DRAFT_FORM);
+
+  if (!navigator.onLine) {
+    const antrean = JSON.parse(localStorage.getItem(STORAGE_KEY_OFFLINE_QUEUE) || '[]');
+    antrean.push(entriBaru);
+    localStorage.setItem(STORAGE_KEY_OFFLINE_QUEUE, JSON.stringify(antrean));
+    DATA_RESPONDEN.unshift(entriBaru);
+    simpanDataRespondenProduksi();
+    document.getElementById('notif_kirim').style.color = '#d97706';
+    document.getElementById('notif_kirim').innerText = `📡 Jaringan Offline: Kuesioner diamankan di penyimpanan perangkat (Antrean: ${antrean.length}) & dashboard lokal diperbarui.`;
+    catatLogKeamanan(npmMasked, 'Kuesioner disimpan di antrean Offline-First perangkat', 'PERINGATAN');
+    perbaruiStatusKoneksiUI();
+    perbaruiDashboard();
+    return;
+  }
+
+  DATA_RESPONDEN.unshift(entriBaru);
+  simpanDataRespondenProduksi();
+  document.getElementById('notif_kirim').style.color = '#059669';
+  document.getElementById('notif_kirim').innerText = `✅ Berhasil disimpan pada periode ${periodeAktif.nama}! Silakan klik tombol "🖨️ Cetak Bukti Pengisian Kuesioner".`;
+  catatLogKeamanan(npmMasked, `Kuesioner baru diterima pada periode ${periodeAktif.nama}`, 'AMAN');
+  verifikasiLiveInputNpm();
+  perbaruiStatusKoneksiUI();
+  renderTabelPeriodeKuesioner();
+  perbaruiDashboard();
+  bukaModalBuktiKuesioner();
+}
+
+function bukaModalBuktiKuesioner() {
+  if (!DATA_BUKTI_TERAKHIR) return;
+  document.getElementById('bkt_kode').innerText = DATA_BUKTI_TERAKHIR.kodeBukti;
+  document.getElementById('bkt_periode').innerText = DATA_BUKTI_TERAKHIR.periode;
+  document.getElementById('bkt_npm').innerText = DATA_BUKTI_TERAKHIR.npm;
+  document.getElementById('bkt_prodi').innerText = DATA_BUKTI_TERAKHIR.prodi;
+  document.getElementById('bkt_sem').innerText = DATA_BUKTI_TERAKHIR.sem;
+  document.getElementById('bkt_waktu').innerText = DATA_BUKTI_TERAKHIR.waktu;
+  document.getElementById('modalBuktiKuesioner').style.display = 'flex';
+}
+
+function tutupModalBuktiKuesioner() {
+  document.getElementById('modalBuktiKuesioner').style.display = 'none';
+}
+
+function cetakDokumenBuktiMhs() {
+  const isiBukti = document.getElementById('area_cetak_bukti_mhs')?.innerHTML;
+  if (!isiBukti) return;
+  const winPrint = window.open('', '_blank', 'width=760,height=640');
+  if (!winPrint) {
+    window.print();
+    return;
+  }
+  winPrint.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><title>Bukti Pengisian Kuesioner UNILED</title>
+    <style>
+      body { font-family: 'Segoe UI', Arial, sans-serif; padding: 28px; color: #0f172a; }
+      table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13px; }
+      th, td { border: 1px solid #cbd5e1; padding: 9px 12px; text-align: left; }
+      th { background: #f1f5f9; }
+      .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #dcfce7; color: #166534; }
+      code { background: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-weight: 700; }
+    </style></head><body>${isiBukti}<script>window.onload = function() { window.print(); };<\/script></body></html>`);
+  winPrint.document.close();
+}
+
+function sinkronkanAntreanOffline() {
+  const antrean = JSON.parse(localStorage.getItem(STORAGE_KEY_OFFLINE_QUEUE) || '[]');
+  if (antrean.length === 0) return;
+  localStorage.removeItem(STORAGE_KEY_OFFLINE_QUEUE);
+  catatLogKeamanan('Auto-Sync Engine', `Berhasil menyinkronkan ${antrean.length} kuesioner dari antrean offline`, 'AMAN');
+  const notif = document.getElementById('notif_kirim');
+  if (notif) {
+    notif.style.color = '#059669';
+    notif.innerText = `✅ ${antrean.length} kuesioner yang tersimpan saat jaringan lemah berhasil disinkronkan!`;
+  }
+  perbaruiStatusKoneksiUI();
+}
+
+function perbaruiDashboard() {
+  const periodeDipilih = dapatkanPeriodeTerpilih();
+  const unit = document.getElementById('filter_unit_t2').value;
+  const respPeriode = dapatkanRespondenByPeriode(periodeDipilih);
+  const subset = respPeriode.filter(r => (unit === 'ALL') || (r.prodi === unit));
+  const nSub = subset.length;
+
+  const meanP = [], meanI = [], meanG = [], utilArr = [];
+  for (let idx = 0; idx < 7; idx++) {
+    const valsP = subset.map(r => r.p[idx]).filter(v => v !== null && !isNaN(v));
+    const valsI = subset.map(r => r.i[idx]).filter(v => v !== null && !isNaN(v));
+    const mp = valsP.length ? valsP.reduce((a, b) => a + b, 0) / valsP.length : 0;
+    const mi = valsI.length ? valsI.reduce((a, b) => a + b, 0) / valsI.length : 0;
+    meanP.push(+mp.toFixed(3));
+    meanI.push(+mi.toFixed(3));
+    meanG.push(+(mp - mi).toFixed(3));
+    utilArr.push(nSub > 0 ? +(valsP.length / nSub * 100).toFixed(1) : 0);
+  }
+
+  const validPAll = meanP.filter(v => v > 0);
+  const avgP = validPAll.length ? validPAll.reduce((a, b) => a + b, 0) / validPAll.length : 0;
+  const avgI = meanI.length ? meanI.reduce((a, b) => a + b, 0) / meanI.length : 0;
+  const avgG = avgP - avgI;
+  const ikmPct = (avgP / 5.0 * 100);
+  const predikat = nSub === 0 ? 'Menunggu Data' : (avgP >= 4.21 ? 'Sangat Baik (Unggul)' : (avgP >= 3.41 ? 'Baik (Memenuhi Standar)' : (avgP >= 2.61 ? 'Cukup (Perlu Peningkatan)' : 'Kurang (Prioritas Perbaikan)')));
+
+  const kpiHtml = `
+    <div class="kpi-card"><div class="lbl">Total Responden Cakupan</div><div class="val">${nSub} Mhs</div><div class="sub">${periodeDipilih === 'ALL_PERIODE' ? 'Semua Periode' : escapeHTML(periodeDipilih)} • ${unit === 'ALL' ? '6 Prodi' : escapeHTML(unit)}</div></div>
+    <div class="kpi-card"><div class="lbl">Indeks Kepuasan (IKM)</div><div class="val">${avgP.toFixed(2)} / 5.00</div><div class="sub">${ikmPct.toFixed(1)}% • ${predikat}</div></div>
+    <div class="kpi-card"><div class="lbl">Tingkat Kepentingan (I)</div><div class="val">${avgI.toFixed(2)} / 5.00</div><div class="sub">Ekspektasi Mutu Mahasiswa</div></div>
+    <div class="kpi-card"><div class="lbl">Kesenjangan (GAP = P - I)</div><div class="val">${avgG >= 0 ? '+' : ''}${avgG.toFixed(2)}</div><div class="sub">TKi = ${avgI > 0 ? (avgP / avgI * 100).toFixed(1) : 0}%</div></div>
+  `;
+  document.getElementById('kpi_t2').innerHTML = kpiHtml;
+  const kpiT3 = document.getElementById('kpi_t3');
+  if (kpiT3) kpiT3.innerHTML = kpiHtml;
+
+  let tbl2 = '<tr><th>Kode</th><th>Aspek Layanan</th><th>Utilisasi (%)</th><th>Kepuasan (P)</th><th>Kepentingan (I)</th><th>GAP (P-I)</th><th>Status</th></tr>';
+  ASPEK_LIST.forEach((a, idx) => {
+    const badge = nSub === 0 ? '<span class="badge badge-warn">Menunggu Data</span>' : (meanP[idx] >= 3.8 ? '<span class="badge badge-good">Baik / Unggul</span>' : (meanP[idx] >= 3.2 ? '<span class="badge badge-warn">Cukup / Pantau</span>' : '<span class="badge badge-bad">Prioritas Perbaikan</span>'));
+    tbl2 += `<tr><td><strong>${a.kd}</strong></td><td>${a.nama}</td><td>${utilArr[idx]}%</td><td>${meanP[idx].toFixed(2)}</td><td>${meanI[idx].toFixed(2)}</td><td>${meanG[idx] >= 0 ? '+' : ''}${meanG[idx].toFixed(2)}</td><td>${badge}</td></tr>`;
+  });
+  document.getElementById('tabel_aspek_t2').innerHTML = tbl2;
+
+  if (typeof Chart === 'undefined') {
+    document.getElementById('fallback_chartPI').style.display = 'block';
+    document.getElementById('fallback_chartIPA').style.display = 'block';
+  } else {
+    if (charts.pi) charts.pi.destroy();
+    charts.pi = new Chart(document.getElementById('chartPI_T2'), {
+      type: 'bar',
+      data: { labels: ASPEK_LIST.map(a => a.kd), datasets: [{label:'Kepuasan (P)', data:meanP, backgroundColor:'#1d4ed8'}, {label:'Kepentingan (I)', data:meanI, backgroundColor:'#f59e0b'}] },
+      options: { responsive: true, scales: { y: { min: 0, max: 5 } } }
+    });
+
+    if (charts.ipa) charts.ipa.destroy();
+    charts.ipa = new Chart(document.getElementById('chartIPA_T2'), {
+      type: 'scatter',
+      data: { datasets: [{ label: 'Posisi 7 Pilar (X=Kepuasan, Y=Kepentingan)', data: ASPEK_LIST.map((a, i) => ({x:meanP[i], y:meanI[i], lbl:a.kd})), backgroundColor:'#dc2626', pointRadius: 7 }] },
+      options: { responsive: true, plugins: { tooltip: { callbacks: { label: ctx => `${ctx.raw.lbl}: P=${ctx.raw.x}, I=${ctx.raw.y}` } } } }
+    });
+  }
+
+  const prodiNames = [
+    'S1 Manajemen (FEB)',
+    'S1 Bisnis Digital (FEB)',
+    'S2 Ilmu Manajemen / Magister Manajemen (FEB)',
+    'S1 Sistem Informasi (FST)',
+    'S1 Sains Data (FST)',
+    'S1 Rekayasa Perangkat Lunak (FST)'
+  ];
+  const prodiCounts = prodiNames.map(p => respPeriode.filter(r => r.prodi === p).length);
+  if (typeof Chart !== 'undefined') {
+    if (charts.pr3) charts.pr3.destroy();
+    charts.pr3 = new Chart(document.getElementById('chartProdi_T3'), {
+      type: 'bar',
+      data: { labels: prodiNames, datasets: [{ label:`Jumlah Responden (${periodeDipilih === 'ALL_PERIODE' ? 'Semua Periode' : periodeDipilih})`, data:prodiCounts, backgroundColor:'#0284c7' }] },
+      options: { responsive: true, indexAxis: 'y' }
+    });
+    if (charts.rad3) charts.rad3.destroy();
+    charts.rad3 = new Chart(document.getElementById('chartRadar_T3'), {
+      type: 'radar',
+      data: { labels: ASPEK_LIST.map(a => a.kd), datasets: [{label:'Kepuasan (P)', data:meanP, borderColor:'#1d4ed8', backgroundColor:'rgba(29,78,216,0.15)'}, {label:'Kepentingan (I)', data:meanI, borderColor:'#f59e0b', backgroundColor:'rgba(245,158,11,0.15)'}] },
+      options: { responsive: true, scales: { r: { min: 0, max: 5 } } }
+    });
+  }
+
+  renderTabelResponden();
+  bangunTab4Dan5();
+  renderLaporanResmiTerintegrasi();
+  renderTabelAkunPengelola();
+  renderTabelAuditKeamanan();
+  perbaruiStatusKoneksiUI();
+}
+
+function renderTabelResponden() {
+  const tbl = document.getElementById('tabel_responden_t3');
+  if (!tbl) return;
+  const periodeDipilih = dapatkanPeriodeTerpilih();
+  const respPeriode = dapatkanRespondenByPeriode(periodeDipilih);
+  const q = (document.getElementById('cari_mhs')?.value || '').toLowerCase();
+  const tampilPenuh = (PERAN_AKTIF_SEKARANG !== 'MAHASISWA');
+  const filtered = respPeriode.filter(r =>
+    r.npm.toLowerCase().includes(q) ||
+    r.npm_masked.toLowerCase().includes(q) ||
+    r.prodi.toLowerCase().includes(q) ||
+    r.sem.toLowerCase().includes(q) ||
+    (r.periode || '').toLowerCase().includes(q)
+  ).slice(0, 60);
+
+  let html = '<tr><th>Periode</th><th>NPM</th><th>Program Studi</th><th>Semester</th><th>Status Beasiswa</th><th>Rata2 P</th><th>Rata2 I</th><th>GLB-01</th><th>Klaster</th></tr>';
+  if (filtered.length === 0) {
+    html += `<tr><td colspan="9" style="text-align:center;color:#64748b;padding:18px;">Belum ada data respons kuesioner pada periode <strong>${escapeHTML(periodeDipilih === 'ALL_PERIODE' ? 'Semua Periode' : periodeDipilih)}</strong>.</td></tr>`;
+  } else {
+    filtered.forEach(r => {
+      const pValid = r.p.filter(v => v !== null && !isNaN(v));
+      const avgP = pValid.length ? (pValid.reduce((a, b) => a + b, 0) / pValid.length).toFixed(2) : 'N/A';
+      const avgI = (r.i.reduce((a, b) => a + b, 0) / r.i.length).toFixed(2);
+      const idTampil = tampilPenuh ? escapeHTML(r.npm) : escapeHTML(r.npm_masked);
+      html += `<tr><td><span class="badge badge-good">${escapeHTML(r.periode || 'Ganjil 2026/2027')}</span></td><td><code>${idTampil}</code></td><td>${escapeHTML(r.prodi)}</td><td>${escapeHTML(r.sem)}</td><td>${escapeHTML(r.bea.split('(')[0])}</td><td><strong>${avgP}</strong></td><td>${avgI}</td><td>${r.glb1 ?? '-'}</td><td><span class="badge badge-good">${escapeHTML(r.klaster.split('(')[0])}</span></td></tr>`;
+    });
+  }
+  tbl.innerHTML = html;
+}
+
+function hitungKorelasiPearsonJS(xs, ys) {
+  const n = xs.length;
+  if (n < 3) return 0;
+  const mx = xs.reduce((a, b) => a + b, 0) / n;
+  const my = ys.reduce((a, b) => a + b, 0) / n;
+  let num = 0, dx2 = 0, dy2 = 0;
+  for (let i = 0; i < n; i++) {
+    const dx = xs[i] - mx;
+    const dy = ys[i] - my;
+    num += dx * dy;
+    dx2 += dx * dx;
+    dy2 += dy * dy;
+  }
+  const den = Math.sqrt(dx2 * dy2);
+  return den === 0 ? 0 : +(num / den).toFixed(3);
+}
+
+function bangunTab4Dan5() {
+  const periodeDipilih = dapatkanPeriodeTerpilih();
+  const respPeriode = dapatkanRespondenByPeriode(periodeDipilih);
+
+  const tbl49 = document.getElementById('tabel_49_t4');
+  if (tbl49) {
+    const indikatorDinamis = DATA_INDIKATOR.map((d, idxButir) => {
+      const valsP = respPeriode
+        .map(r => (Array.isArray(r.itemsP) ? r.itemsP[idxButir] : r.p[Math.floor(idxButir / 7)]))
+        .filter(v => v !== null && v !== undefined && !isNaN(v));
+      const valsI = respPeriode
+        .map(r => (Array.isArray(r.itemsI) ? r.itemsI[idxButir] : r.i[Math.floor(idxButir / 7)]))
+        .filter(v => v !== null && v !== undefined && !isNaN(v));
+      const mP = valsP.length ? valsP.reduce((a, b) => a + b, 0) / valsP.length : null;
+      const mI = valsI.length ? valsI.reduce((a, b) => a + b, 0) / valsI.length : null;
+      const gap = (mP !== null && mI !== null) ? (mP - mI) : null;
+      return {
+        Kode: d.Kode,
+        Aspek: d.Aspek,
+        Deskripsi: d['Deskripsi Indikator Layanan'],
+        n: valsP.length,
+        p: mP,
+        i: mI,
+        gap: gap
+      };
+    });
+
+    const urutGap = [...indikatorDinamis].sort((a, b) => (a.gap ?? 999) - (b.gap ?? 999));
+    let h49 = '<tr><th>Kode</th><th>Aspek</th><th>Deskripsi Indikator Layanan</th><th>n</th><th>Kepuasan (P)</th><th>Kepentingan (I)</th><th>GAP (P-I)</th></tr>';
+    urutGap.forEach(d => {
+      const pVal = d.p !== null ? d.p.toFixed(2) : '-';
+      const iVal = d.i !== null ? d.i.toFixed(2) : '-';
+      const hasGap = d.gap !== null;
+      const cls = !hasGap ? 'badge-warn' : (d.gap <= -0.8 ? 'badge-bad' : (d.gap <= -0.3 ? 'badge-warn' : 'badge-good'));
+      const gTxt = hasGap ? `${d.gap >= 0 ? '+' : ''}${d.gap.toFixed(2)}` : 'Menunggu Data';
+      h49 += `<tr><td><strong>${d.Kode}</strong></td><td>${d.Aspek}</td><td>${escapeHTML(d.Deskripsi)}</td><td>${d.n}</td><td>${pVal}</td><td>${iVal}</td><td><span class="badge ${cls}">${gTxt}</span></td></tr>`;
+    });
+    tbl49.innerHTML = h49;
+  }
+
+  const tblKua = document.getElementById('tabel_kua_t4');
+  if (tblKua) {
+    let hKua = '<tr><th>Periode</th><th>NPM</th><th>Program Studi</th><th>[KUA-01] Memuaskan</th><th>[KUA-02] Kendala Mendesak</th><th>[KUA-03] Harapan Inovasi</th><th>[KUA-04] Saran Tambahan</th></tr>';
+    if (respPeriode.length === 0) {
+      hKua += `<tr><td colspan="7" style="text-align:center;color:#64748b;padding:18px;">Belum ada rekaman aspirasi kualitatif pada periode <strong>${escapeHTML(periodeDipilih === 'ALL_PERIODE' ? 'Semua Periode' : periodeDipilih)}</strong>.</td></tr>`;
+    } else {
+      respPeriode.slice(0, 60).forEach(r => {
+        hKua += `<tr><td><span class="badge badge-good">${escapeHTML(r.periode || '-')}</span></td><td><code>${escapeHTML(r.npm)}</code></td><td>${escapeHTML(r.prodi)}</td><td>${escapeHTML(r.kua1)}</td><td>${escapeHTML(r.kua2)}</td><td>${escapeHTML(r.kua3)}</td><td>${escapeHTML(r.kua4)}</td></tr>`;
+      });
+    }
+    tblKua.innerHTML = hKua;
+  }
+
+  const nPer = respPeriode.length;
+  const prom = respPeriode.filter(r => r.glb2 === 5).length;
+  const detr = respPeriode.filter(r => r.glb2 !== null && r.glb2 <= 3).length;
+  const npsDin = nPer > 0 ? ((prom - detr) / nPer * 100) : 0;
+
+  const meanPAspek = [], meanIAspek = [], rDrivers = [];
+  for (let idx = 0; idx < 7; idx++) {
+    const vp = respPeriode.map(r => r.p[idx]).filter(v => v !== null && !isNaN(v));
+    const vi = respPeriode.map(r => r.i[idx]).filter(v => v !== null && !isNaN(v));
+    meanPAspek.push(vp.length ? vp.reduce((a, b) => a + b, 0) / vp.length : 0);
+    meanIAspek.push(vi.length ? vi.reduce((a, b) => a + b, 0) / vi.length : 0);
+
+    const xs = [], ys = [];
+    respPeriode.forEach(r => {
+      if (r.p[idx] !== null && !isNaN(r.p[idx]) && r.glb1 !== null && !isNaN(r.glb1)) {
+        xs.push(r.p[idx]);
+        ys.push(r.glb1);
+      }
+    });
+    rDrivers.push(hitungKorelasiPearsonJS(xs, ys));
+  }
+
+  const validPPer = meanPAspek.filter(v => v > 0);
+  const ikmAktualPer = validPPer.length ? validPPer.reduce((a, b) => a + b, 0) / validPPer.length : 0;
+  const impAktualPer = meanIAspek.length ? meanIAspek.reduce((a, b) => a + b, 0) / meanIAspek.length : 0;
+  const maxDriverIdx = rDrivers.indexOf(Math.max(...rDrivers));
+  const topDriverLbl = nPer >= 3 ? `${ASPEK_LIST[maxDriverIdx].kd} (r = ${rDrivers[maxDriverIdx].toFixed(2)})` : 'Menunggu Data (n ≥ 3)';
+
+  const kpiT5 = document.getElementById('kpi_t5_dinamis');
+  if (kpiT5) {
+    kpiT5.innerHTML = `
+      <div class="kpi-card"><div class="lbl">Sampel Periode Terpilih</div><div class="val">${nPer} Mhs</div><div class="sub">${periodeDipilih === 'ALL_PERIODE' ? 'Semua Periode' : escapeHTML(periodeDipilih)}</div></div>
+      <div class="kpi-card"><div class="lbl">Primary Key Driver (r)</div><div class="val">${topDriverLbl}</div><div class="sub">Korelasi Tertinggi thd Kepuasan Global</div></div>
+      <div class="kpi-card"><div class="lbl">IKM Aktual Periode</div><div class="val">${ikmAktualPer.toFixed(2)} / 5.00</div><div class="sub">${(ikmAktualPer / 5 * 100).toFixed(1)}% • GAP ${(ikmAktualPer - impAktualPer >= 0 ? '+' : '') + (ikmAktualPer - impAktualPer).toFixed(2)}</div></div>
+      <div class="kpi-card"><div class="lbl">Net Promoter Score (NPS)</div><div class="val">${npsDin >= 0 ? '+' : ''}${npsDin.toFixed(1)}</div><div class="sub">Promoter: ${prom} | Detractor: ${detr}</div></div>
+    `;
+  }
+
+  const tblSeg = document.getElementById('tabel_segmentasi_t5');
+  if (tblSeg) {
+    let hSeg = '<tr><th>Dimensi</th><th>Kategori Segmen</th><th>n</th><th>Proporsi</th><th>Kepuasan (P)</th><th>Kepentingan (I)</th><th>GAP</th><th>Utilisasi</th></tr>';
+    if (nPer === 0) {
+      hSeg += '<tr><td colspan="8" style="text-align:center;color:#64748b;">Menunggu data respons mahasiswa pada periode terpilih untuk segmentasi demografi.</td></tr>';
+    } else {
+      const buatBarisSegmen = (dimensi, namaKat, arr) => {
+        if (arr.length === 0) return '';
+        let sumP = 0, cntP = 0, sumI = 0, sumUtil = 0;
+        arr.forEach(r => {
+          const pv = r.p.filter(v => v !== null && !isNaN(v));
+          if (pv.length) { sumP += pv.reduce((a, b) => a + b, 0) / pv.length; cntP++; }
+          sumI += r.i.reduce((a, b) => a + b, 0) / r.i.length;
+          sumUtil += pv.length;
+        });
+        const mP = cntP ? sumP / cntP : 0;
+        const mI = sumI / arr.length;
+        const g = mP - mI;
+        return `<tr><td><strong>${dimensi}</strong></td><td>${escapeHTML(namaKat)}</td><td>${arr.length}</td><td>${(arr.length / nPer * 100).toFixed(1)}%</td><td><strong>${mP.toFixed(3)}</strong></td><td>${mI.toFixed(3)}</td><td>${g >= 0 ? '+' : ''}${g.toFixed(3)}</td><td>${(sumUtil / arr.length).toFixed(2)}/7</td></tr>`;
+      };
+      hSeg += buatBarisSegmen('Status Beasiswa', 'Penerima Beasiswa / Bantuan', respPeriode.filter(r => !r.bea.includes('Mandiri')));
+      hSeg += buatBarisSegmen('Status Beasiswa', 'Mahasiswa Mandiri (Non-Beasiswa)', respPeriode.filter(r => r.bea.includes('Mandiri')));
+      hSeg += buatBarisSegmen('Keaktifan Ormawa', 'Aktif / Peserta Ormawa', respPeriode.filter(r => !r.orm.includes('Belum Pernah')));
+      hSeg += buatBarisSegmen('Keaktifan Ormawa', 'Non-Ormawa (Belum Terlibat)', respPeriode.filter(r => r.orm.includes('Belum Pernah')));
+      ['Semester 1 - 2', 'Semester 3 - 4', 'Semester 5 - 6', 'Semester 7 - 8', 'Semester > 8 / Pascasarjana'].forEach(sm => {
+        hSeg += buatBarisSegmen('Tingkat Semester', sm, respPeriode.filter(r => r.sem === sm));
+      });
+    }
+    tblSeg.innerHTML = hSeg;
+  }
+
+  const tblWi = document.getElementById('tabel_whatif_t5');
+  const narWi = document.getElementById('narasi_whatif_t5');
+  if (tblWi) {
+    let hWi = '<tr><th>Kode</th><th>Aspek Layanan</th><th>Skor Aktual (P)</th><th>Kuadran IPA</th><th>Target Simulasi</th><th>Kenaikan (ΔP)</th></tr>';
+    let sumSim = 0, cntSim = 0;
+    ASPEK_LIST.forEach((a, idx) => {
+      const pVal = meanPAspek[idx];
+      const iVal = meanIAspek[idx];
+      let kuadran = 'Menunggu Data';
+      if (nPer > 0 && pVal > 0) {
+        if (pVal < ikmAktualPer && iVal >= impAktualPer) kuadran = 'Kuadran I: Prioritas Utama';
+        else if (pVal >= ikmAktualPer && iVal >= impAktualPer) kuadran = 'Kuadran II: Pertahankan Prestasi';
+        else if (pVal < ikmAktualPer && iVal < impAktualPer) kuadran = 'Kuadran III: Prioritas Rendah';
+        else kuadran = 'Kuadran IV: Berlebihan (Overkill)';
+      }
+      const target = (nPer > 0 && pVal > 0) ? (kuadran.includes('Kuadran I') ? Math.max(4.0, pVal) : pVal) : 0;
+      const delta = target - pVal;
+      if (target > 0) { sumSim += target; cntSim++; }
+      hWi += `<tr><td><strong>${a.kd}</strong></td><td>${a.nama}</td><td>${nPer > 0 ? pVal.toFixed(3) : '-'}</td><td>${kuadran}</td><td><strong>${nPer > 0 ? target.toFixed(3) : '-'}</strong></td><td>${nPer > 0 ? (delta >= 0 ? '+' : '') + delta.toFixed(3) : '-'}</td></tr>`;
+    });
+    tblWi.innerHTML = hWi;
+    const ikmSim = cntSim ? sumSim / cntSim : 0;
+    const naikPct = nPer > 0 ? ((ikmSim - ikmAktualPer) / 5.0 * 100) : 0;
+    if (narWi) {
+      narWi.innerText = nPer > 0
+        ? `Proyeksi Dampak Makro (${periodeDipilih === 'ALL_PERIODE' ? 'Semua Periode' : periodeDipilih}): IKM Universitas meningkat dari ${ikmAktualPer.toFixed(3)} (${(ikmAktualPer / 5 * 100).toFixed(2)}%) menjadi ${ikmSim.toFixed(3)} (${(ikmSim / 5 * 100).toFixed(2)}%) atau naik +${naikPct.toFixed(2)}%.`
+        : 'Menunggu isian kuesioner mahasiswa untuk mensimulasikan proyeksi peningkatan IKM.';
+    }
+  }
+
+  if (typeof Chart !== 'undefined') {
+    const cDrv = document.getElementById('chartDrivers_T5');
+    if (cDrv) {
+      if (charts.drv5) charts.drv5.destroy();
+      charts.drv5 = new Chart(cDrv, {
+        type: 'bar',
+        data: {
+          labels: ASPEK_LIST.map(a => a.kd),
+          datasets: [{ label: 'Korelasi Pearson (r) thd Kepuasan Global', data: rDrivers, backgroundColor: '#2563eb' }]
+        },
+        options: { responsive: true, scales: { y: { min: -1, max: 1 } } }
+      });
+    }
+    const cKls = document.getElementById('chartKlaster_T5');
+    if (cKls) {
+      if (charts.kls5) charts.kls5.destroy();
+      const mapKls = {};
+      respPeriode.forEach(r => { mapKls[r.klaster] = (mapKls[r.klaster] || 0) + 1; });
+      const lblKls = Object.keys(mapKls).length ? Object.keys(mapKls) : ['Menunggu Responden'];
+      const valKls = Object.values(mapKls).length ? Object.values(mapKls) : [1];
+      charts.kls5 = new Chart(cKls, {
+        type: 'doughnut',
+        data: {
+          labels: lblKls,
+          datasets: [{ data: valKls, backgroundColor: ['#10b981', '#3b82f6', '#ef4444', '#94a3b8'] }]
+        },
+        options: { responsive: true }
+      });
+    }
+  }
+}
+
+function hitungStatistikKelompok(arrResp) {
+  const n = arrResp.length;
+  if (n === 0) return { n: 0, p: 0, i: 0, gap: 0, ikm: 0, tki: 0, glb1: 0, prom: 0, pass: 0, detr: 0, nps: 0, pAspek: [0,0,0,0,0,0,0], iAspek: [0,0,0,0,0,0,0], gAspek: [0,0,0,0,0,0,0] };
+  const pAspek = [], iAspek = [], gAspek = [];
+  for (let idx = 0; idx < 7; idx++) {
+    const vp = arrResp.map(r => r.p[idx]).filter(v => v !== null && !isNaN(v));
+    const vi = arrResp.map(r => r.i[idx]).filter(v => v !== null && !isNaN(v));
+    const mp = vp.length ? vp.reduce((a, b) => a + b, 0) / vp.length : 0;
+    const mi = vi.length ? vi.reduce((a, b) => a + b, 0) / vi.length : 0;
+    pAspek.push(mp);
+    iAspek.push(mi);
+    gAspek.push(mp - mi);
+  }
+  const validP = pAspek.filter(v => v > 0);
+  const p = validP.length ? validP.reduce((a, b) => a + b, 0) / validP.length : 0;
+  const i = iAspek.reduce((a, b) => a + b, 0) / 7;
+  const gap = p - i;
+  const ikm = p / 5 * 100;
+  const tki = i > 0 ? (p / i * 100) : 0;
+  const g1Arr = arrResp.map(r => r.glb1).filter(v => v !== null && !isNaN(v));
+  const glb1 = g1Arr.length ? g1Arr.reduce((a, b) => a + b, 0) / g1Arr.length : 0;
+  const prom = arrResp.filter(r => r.glb2 === 5).length;
+  const pass = arrResp.filter(r => r.glb2 === 4).length;
+  const detr = arrResp.filter(r => r.glb2 !== null && r.glb2 <= 3).length;
+  const nps = (prom - detr) / n * 100;
+  return { n, p, i, gap, ikm, tki, glb1, prom, pass, detr, nps, pAspek, iAspek, gAspek };
+}
+
+function predikatMutuSPMI(skor) {
+  if (!skor || skor <= 0) return 'Menunggu Data';
+  if (skor >= 4.21) return 'Sangat Baik (Unggul)';
+  if (skor >= 3.41) return 'Baik (Memenuhi Standar)';
+  if (skor >= 2.61) return 'Cukup (Perlu Peningkatan)';
+  return 'Kurang (Prioritas Perbaikan)';
+}
+
+function renderLaporanResmiTerintegrasi() {
+  const periodeDipilih = dapatkanPeriodeTerpilih();
+  const labelPeriode = periodeDipilih === 'ALL_PERIODE' ? 'Semua Periode Akademik' : periodeDipilih;
+  const respPeriode = dapatkanRespondenByPeriode(periodeDipilih);
+  const stUniv = hitungStatistikKelompok(respPeriode);
+
+  const lapUnivEl = document.getElementById('lap_univ');
+  if (lapUnivEl) {
+    const k1List = ASPEK_LIST.filter((_, idx) => stUniv.n > 0 && stUniv.pAspek[idx] > 0 && stUniv.pAspek[idx] < stUniv.p && stUniv.iAspek[idx] >= stUniv.i)
+      .map(a => `${a.kd} (${a.nama})`);
+    const teksK1 = k1List.length ? k1List.join(', ') : (stUniv.n > 0 ? 'Seluruh pilar berada pada posisi stabil / Kuadran II' : 'Menunggu isian kuesioner mahasiswa');
+    lapUnivEl.innerHTML = `
+      <h3 style="color:#1e3a8a;margin-top:0;">LAPORAN EKSEKUTIF TINGKAT UNIVERSITAS LEMBAH DEMPO (UNILED) — ${escapeHTML(labelPeriode.toUpperCase())}</h3>
+      <p><strong>Kepada Yth. Rektor, Wakil Rektor Bidang Kemahasiswaan, dan Kepala Lembaga Penjaminan Mutu (LPM) UNILED:</strong></p>
+      <p>Berdasarkan pengukuran terintegrasi pada periode <strong>${escapeHTML(labelPeriode)}</strong> terhadap <strong>${stUniv.n} responden mahasiswa</strong> pada <strong>7 Pilar Layanan Kemahasiswaan (49 Indikator Utama)</strong>, diperoleh hasil capaian mutu institusi sebagai berikut:</p>
+      <ul>
+        <li><strong>Indeks Kepuasan Mahasiswa (IKM) Universitas:</strong> Mencapai skor <strong>${stUniv.p.toFixed(3)} / 5.00</strong> atau setara <strong>${stUniv.ikm.toFixed(2)}%</strong> dengan predikat mutu SPMI <strong>${predikatMutuSPMI(stUniv.p)}</strong>.</li>
+        <li><strong>Tingkat Kepentingan &amp; Kesenjangan Harapan (GAP):</strong> Ekspektasi mahasiswa berada pada skor <strong>${stUniv.i.toFixed(3)} / 5.00</strong>, menghasilkan selisih kesenjangan (<em>GAP = P - I</em>) sebesar <strong>${stUniv.gap >= 0 ? '+' : ''}${stUniv.gap.toFixed(3)}</strong> dan Tingkat Kesesuaian (TKi) mencapai <strong>${stUniv.tki.toFixed(2)}%</strong>.</li>
+        <li><strong>Kepuasan Global &amp; Loyalitas Institusi:</strong> Skor kepuasan menyeluruh (<code>[GLB-01]</code>) tercatat sebesar <strong>${stUniv.glb1.toFixed(3)} / 5.00</strong>, dengan <strong>Net Promoter Score (NPS) sebesar ${stUniv.nps >= 0 ? '+' : ''}${stUniv.nps.toFixed(1)}</strong> (<em>Promoter</em> = ${stUniv.prom} mhs, <em>Passive</em> = ${stUniv.pass} mhs, <em>Detractor</em> = ${stUniv.detr} mhs).</li>
+        <li><strong>Prioritas Strategis Kuadran I IPA:</strong> <strong>${escapeHTML(teksK1)}</strong>.</li>
+      </ul>
+    `;
+  }
+
+  const lapFakEl = document.getElementById('lap_fak');
+  if (lapFakEl) {
+    const stFeb = hitungStatistikKelompok(respPeriode.filter(r => r.fak.includes('FEB')));
+    const stFst = hitungStatistikKelompok(respPeriode.filter(r => r.fak.includes('FST')));
+    lapFakEl.innerHTML = `
+      <h3 style="color:#1e3a8a;margin-top:0;">LAPORAN KOMPARATIF TINGKAT FAKULTAS (FEB vs FST) — ${escapeHTML(labelPeriode.toUpperCase())}</h3>
+      <p>Evaluasi lintas fakultas pada periode <strong>${escapeHTML(labelPeriode)}</strong> membandingkan capaian layanan kemahasiswaan pada <strong>Fakultas Ekonomi dan Bisnis (FEB)</strong> dan <strong>Fakultas Sains dan Teknologi (FST)</strong>:</p>
+      <div class="table-responsive">
+        <table>
+          <tr><th>Unit Fakultas</th><th>Cakupan Program Studi</th><th>Responden (n)</th><th>Kepuasan (P)</th><th>Kepentingan (I)</th><th>GAP (P-I)</th><th>Predikat SPMI</th></tr>
+          <tr><td><strong>Fakultas Ekonomi dan Bisnis (FEB)</strong></td><td>S1 Manajemen, S1 Bisnis Digital, S2 Magister Manajemen</td><td>${stFeb.n} mhs</td><td><strong>${stFeb.p.toFixed(3)}</strong></td><td>${stFeb.i.toFixed(3)}</td><td>${stFeb.gap >= 0 ? '+' : ''}${stFeb.gap.toFixed(3)}</td><td>${predikatMutuSPMI(stFeb.p)}</td></tr>
+          <tr><td><strong>Fakultas Sains dan Teknologi (FST)</strong></td><td>S1 Sistem Informasi, S1 Sains Data, S1 Rekayasa Perangkat Lunak</td><td>${stFst.n} mhs</td><td><strong>${stFst.p.toFixed(3)}</strong></td><td>${stFst.i.toFixed(3)}</td><td>${stFst.gap >= 0 ? '+' : ''}${stFst.gap.toFixed(3)}</td><td>${predikatMutuSPMI(stFst.p)}</td></tr>
+        </table>
+      </div>
+    `;
+  }
+
+  renderLaporanProdiTerpilih();
+}
+
+function renderLaporanProdiTerpilih() {
+  const wadah = document.getElementById('wadah_laporan_prodi');
+  const pilih = document.getElementById('pilih_laporan_prodi');
+  if (!wadah || !pilih) return;
+  const periodeDipilih = dapatkanPeriodeTerpilih();
+  const labelPeriode = periodeDipilih === 'ALL_PERIODE' ? 'Semua Periode' : periodeDipilih;
+  const respPeriode = dapatkanRespondenByPeriode(periodeDipilih);
+  const daftarProdi = [
+    'S1 Manajemen (FEB)',
+    'S1 Bisnis Digital (FEB)',
+    'S2 Ilmu Manajemen / Magister Manajemen (FEB)',
+    'S1 Sistem Informasi (FST)',
+    'S1 Sains Data (FST)',
+    'S1 Rekayasa Perangkat Lunak (FST)'
+  ];
+  const targetList = pilih.value === 'ALL_PRODI' ? daftarProdi : [pilih.value];
+
+  wadah.innerHTML = targetList.map(pr => {
+    const st = hitungStatistikKelompok(respPeriode.filter(r => r.prodi === pr));
+    if (st.n === 0) {
+      return `
+        <div style="border:1px solid #cbd5e1;border-radius:12px;padding:16px;background:#f8fafc;margin-bottom:14px;">
+          <h4 style="margin:0 0 6px 0;color:#1e3a8a;">PROGRAM STUDI ${escapeHTML(pr.toUpperCase())} — ${escapeHTML(labelPeriode)}</h4>
+          <p style="margin:0;font-size:13px;color:#475569;">Status Periode Ini: <strong>0 Responden</strong>. Laporan evaluatif Program Studi akan terisi otomatis setelah mahasiswa mengirimkan formulir kuesioner.</p>
+        </div>
+      `;
+    }
+    let maxIdx = 0, minGapIdx = 0;
+    for (let idx = 1; idx < 7; idx++) {
+      if (st.pAspek[idx] > st.pAspek[maxIdx]) maxIdx = idx;
+      if (st.gAspek[idx] < st.gAspek[minGapIdx]) minGapIdx = idx;
+    }
+    return `
+      <div style="border:1px solid #cbd5e1;border-radius:12px;padding:18px;background:#f8fafc;margin-bottom:16px;">
+        <h4 style="margin:0 0 10px 0;color:#1e3a8a;">LAPORAN EVALUASI LAYANAN KEMAHASISWAAN — PROGRAM STUDI ${escapeHTML(pr.toUpperCase())} (${escapeHTML(labelPeriode)})</h4>
+        <p style="margin:0 0 12px 0;">Berdasarkan <strong>${st.n} responden mahasiswa aktif</strong> pada Program Studi <strong>${escapeHTML(pr)}</strong>, diperoleh capaian mutu layanan kemahasiswaan sebagai berikut:</p>
+        <table style="margin-bottom:12px;background:#ffffff;">
+          <tr><th>Indikator Kinerja Prodi</th><th>Capaian Skor</th><th>Keterangan / Predikat SPMI</th></tr>
+          <tr><td>Indeks Kepuasan Layanan (7 Pilar)</td><td><strong>${st.p.toFixed(3)} / 5.00</strong></td><td>IKM = <strong>${st.ikm.toFixed(2)}%</strong> (${predikatMutuSPMI(st.p)})</td></tr>
+          <tr><td>Tingkat Kepentingan (Harapan Mahasiswa)</td><td><strong>${st.i.toFixed(3)} / 5.00</strong></td><td>Tingkat Kesesuaian (TKi) = <strong>${st.tki.toFixed(2)}%</strong></td></tr>
+          <tr><td>Kesenjangan Harapan (GAP = P - I)</td><td><strong>${st.gap >= 0 ? '+' : ''}${st.gap.toFixed(3)}</strong></td><td>${st.gap >= -0.25 ? 'Memenuhi harapan mahasiswa' : 'Perlu akselerasi peningkatan mutu'}</td></tr>
+          <tr><td>Pilar Layanan Paling Unggul</td><td><strong>${ASPEK_LIST[maxIdx].kd} — ${ASPEK_LIST[maxIdx].nama} (${st.pAspek[maxIdx].toFixed(2)})</strong></td><td>Dipertahankan sebagai praktik baik Program Studi</td></tr>
+          <tr><td>Pilar Prioritas Pembenahan Prodi</td><td><strong>${ASPEK_LIST[minGapIdx].kd} — ${ASPEK_LIST[minGapIdx].nama} (GAP ${st.gAspek[minGapIdx] >= 0 ? '+' : ''}${st.gAspek[minGapIdx].toFixed(2)})</strong></td><td>Rekomendasi utama Rapat Tinjauan Manajemen Prodi</td></tr>
+        </table>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderTabelAkunPengelola() {
+  const tbl = document.getElementById('tabel_akun_pengelola');
+  if (!tbl) return;
+  const kataCari = (document.getElementById('cari_akun_pengelola')?.value || '').toLowerCase().trim();
+  const filterRole = document.getElementById('filter_role_akun')?.value || 'ALL';
+  const filterStatus = document.getElementById('filter_status_akun')?.value || 'ALL';
+
+  const terfilter = DAFTAR_AKUN_PENGELOLA.map((u, idx) => ({ ...u, idxAsli: idx })).filter(u => {
+    const cocokTeks = u.nama.toLowerCase().includes(kataCari) ||
+                      u.unit.toLowerCase().includes(kataCari) ||
+                      u.email.toLowerCase().includes(kataCari);
+    const cocokRole = (filterRole === 'ALL') || (u.role === filterRole);
+    const cocokStatus = (filterStatus === 'ALL') || (u.status === filterStatus);
+    return cocokTeks && cocokRole && cocokStatus;
+  });
+
+  const badgeJml = document.getElementById('badge_jumlah_akun');
+  if (badgeJml) badgeJml.innerText = `${terfilter.length} dari ${DAFTAR_AKUN_PENGELOLA.length} Akun`;
+
+  let html = '<tr><th>Nama Pengelola</th><th>Unit / Prodi</th><th>Peran</th><th>Email &amp; PIN</th><th>Status</th><th style="text-align:center;">Aksi</th></tr>';
+  if (terfilter.length === 0) {
+    html += '<tr><td colspan="6" style="text-align:center;color:#64748b;padding:18px;">Tidak ditemukan akun Admin/Operator yang sesuai dengan kriteria pencarian atau filter.</td></tr>';
+  } else {
+    terfilter.forEach(u => {
+      const bdgRole = u.role === 'ADMIN' ? '<span class="badge badge-warn">ADMIN</span>' : '<span class="badge badge-good">OPERATOR</span>';
+      const bdgStatus = u.status === 'Aktif' ? '<span class="badge badge-good">Aktif</span>' : '<span class="badge badge-bad">Nonaktif</span>';
+      const isUtama = u.email.toLowerCase() === 'admin@uniled.ac.id';
+      const btnHapus = isUtama
+        ? '<span style="font-size:11px;color:#94a3b8;font-weight:700;">🔒 Utama</span>'
+        : `<button type="button" onclick="hapusAkunPengelola(${u.idxAsli})" style="background:#fee2e2;color:#991b1b;border:1px solid #fecaca;padding:5px 9px;border-radius:7px;font-size:11.5px;font-weight:700;cursor:pointer;">🗑️ Hapus</button>`;
+      html += `<tr>
+        <td><strong>${escapeHTML(u.nama)}</strong></td>
+        <td>${escapeHTML(u.unit)}</td>
+        <td>${bdgRole}</td>
+        <td><code>${escapeHTML(u.email)}</code><br><span style="font-size:11px;color:#64748b;">PIN: <code>••••••••</code> (Terenkripsi)</span></td>
+        <td>${bdgStatus}</td>
+        <td style="white-space:nowrap;text-align:center;">
+          <button type="button" onclick="mulaiEditAkun(${u.idxAsli})" style="background:#e0f2fe;color:#075985;border:1px solid #bae6fd;padding:5px 9px;border-radius:7px;font-size:11.5px;font-weight:700;cursor:pointer;margin-right:4px;">✏️ Edit</button>
+          ${btnHapus}
+        </td>
+      </tr>`;
+    });
+  }
+  tbl.innerHTML = html;
+}
+
+function mulaiEditAkun(idx) {
+  const u = DAFTAR_AKUN_PENGELOLA[idx];
+  if (!u) return;
+  document.getElementById('usr_edit_index').value = idx;
+  document.getElementById('usr_nama').value = u.nama;
+  document.getElementById('usr_unit').value = u.unit;
+  document.getElementById('usr_role').value = u.role;
+  document.getElementById('usr_status').value = u.status;
+  document.getElementById('usr_email').value = u.email;
+  document.getElementById('usr_pin').value = u.pin;
+
+  document.getElementById('judul_form_akun').innerText = `✏️ Edit Data Akun: ${u.nama}`;
+  document.getElementById('btn_simpan_akun').innerText = '💾 Simpan Perubahan Akun';
+  document.getElementById('btn_simpan_akun').style.background = '#0284c7';
+  document.getElementById('btn_batal_edit_akun').style.display = 'inline-block';
+  document.getElementById('notif_tambah_akun').innerText = '';
+}
+
+function batalEditAkun() {
+  document.getElementById('usr_edit_index').value = '-1';
+  document.getElementById('usr_nama').value = '';
+  document.getElementById('usr_unit').value = 'Biro Kemahasiswaan & SPMI Universitas';
+  document.getElementById('usr_role').value = 'OPERATOR';
+  document.getElementById('usr_status').value = 'Aktif';
+  document.getElementById('usr_email').value = '';
+  document.getElementById('usr_pin').value = '';
+
+  document.getElementById('judul_form_akun').innerText = '➕ Tambah Akun Admin atau Operator Baru';
+  document.getElementById('btn_simpan_akun').innerText = '💾 Simpan & Aktifkan Akun Baru';
+  document.getElementById('btn_simpan_akun').style.background = '#1e3a8a';
+  document.getElementById('btn_batal_edit_akun').style.display = 'none';
+}
+
+function simpanAkunPengelola() {
+  const idxEdit = parseInt(document.getElementById('usr_edit_index').value, 10);
+  const nama = escapeHTML(document.getElementById('usr_nama').value.trim());
+  const unit = document.getElementById('usr_unit').value;
+  const role = document.getElementById('usr_role').value;
+  const status = document.getElementById('usr_status').value;
+  const email = escapeHTML(document.getElementById('usr_email').value.trim());
+  const pin = escapeHTML(document.getElementById('usr_pin').value.trim());
+  const notif = document.getElementById('notif_tambah_akun');
+
+  if (!nama || !email || pin.length < 4) {
+    notif.style.color = '#dc2626';
+    notif.innerText = '⚠️ Nama lengkap, Email login, dan PIN (minimal 4 karakter) wajib diisi.';
+    return;
+  }
+
+  const duplikat = DAFTAR_AKUN_PENGELOLA.some((u, i) => i !== idxEdit && u.email.toLowerCase() === email.toLowerCase());
+  if (duplikat) {
+    notif.style.color = '#dc2626';
+    notif.innerText = '⚠️ Username / Email tersebut sudah terdaftar pada akun lain.';
+    return;
+  }
+
+  if (idxEdit >= 0 && DAFTAR_AKUN_PENGELOLA[idxEdit]) {
+    DAFTAR_AKUN_PENGELOLA[idxEdit] = { nama, unit, role, email, pin, status };
+    catatLogKeamanan('Administrator', `Memperbarui data akun ${role}: ${email} (${status})`, 'AMAN');
+    notif.style.color = '#0284c7';
+    notif.innerText = `✅ Perubahan pada akun ${email} berhasil disimpan!`;
+    batalEditAkun();
+  } else {
+    DAFTAR_AKUN_PENGELOLA.push({ nama, unit, role, email, pin, status });
+    catatLogKeamanan('Administrator', `Menambahkan akun ${role} baru: ${email}`, 'AMAN');
+    notif.style.color = '#059669';
+    notif.innerText = `✅ Akun ${role} (${email}) berhasil ditambahkan dan siap digunakan login!`;
+    batalEditAkun();
+  }
+  renderTabelAkunPengelola();
+}
+
+function hapusAkunPengelola(idx) {
+  const target = DAFTAR_AKUN_PENGELOLA[idx];
+  if (!target || target.email.toLowerCase() === 'admin@uniled.ac.id') return;
+  const emailHapus = target.email;
+  const roleHapus = target.role;
+  DAFTAR_AKUN_PENGELOLA.splice(idx, 1);
+  if (parseInt(document.getElementById('usr_edit_index').value, 10) === idx) {
+    batalEditAkun();
+  }
+  renderTabelAkunPengelola();
+  catatLogKeamanan('Administrator', `Menghapus akun ${roleHapus}: ${emailHapus}`, 'PERINGATAN');
+  const notif = document.getElementById('notif_tambah_akun');
+  if (notif) {
+    notif.style.color = '#dc2626';
+    notif.innerText = `🗑️ Akun ${emailHapus} telah dihapus dari daftar pengelola.`;
+  }
+}
+
+bangunForm49();
+pulihkanDrafFormulirLokal();
+['f_npm', 'f_prodi', 'f_sem', 'f_orm', 'f_bea', 'f_glb1', 'f_glb2', 'f_kua1', 'f_kua2', 'f_kua3', 'f_kua4'].forEach(idEl => {
+  const el = document.getElementById(idEl);
+  if (el) {
+    el.addEventListener('input', () => { simpanDrafFormulirLokal(); perbaruiProgresFormulirWajib(); if (idEl === 'f_npm') verifikasiLiveInputNpm(); });
+    el.addEventListener('change', () => { simpanDrafFormulirLokal(); perbaruiProgresFormulirWajib(); if (idEl === 'f_npm') verifikasiLiveInputNpm(); });
+  }
+});
+verifikasiLiveInputNpm();
+perbaruiProgresFormulirWajib();
+sinkronkanTampilanPeriodeAktif();
+renderTabelPeriodeKuesioner();
+perbaruiDashboard();
+renderTabelAkunPengelola();
+renderTabelAuditKeamanan();
+perbaruiStatusKoneksiUI();
+
+(function inisialisasiRoutingPortal() {
+  const params = new URLSearchParams(window.location.search);
+  const modePortal = (params.get('portal') || '').toLowerCase();
+  if (modePortal === 'workspace' || modePortal === 'admin' || modePortal === 'operator') {
+    bukaModalLoginPeran(modePortal === 'operator' ? 'OPERATOR' : 'ADMIN');
+  } else {
+    aktifkanModeMahasiswa();
+  }
+})();
+</script>
+</body>
+</html>

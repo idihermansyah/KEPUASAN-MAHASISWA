@@ -1,4 +1,7 @@
-# Sistem Analisis Kepuasan & Kepentingan Layanan Kemahasiswaan — UNILED
+# Sistem Kuesioner & Dashboard Layanan Kemahasiswaan — Universitas Lembah Dempo (UNILED)
 
-Aplikasi SPMI Universitas Lembah Dempo (`FM-SPMI-UNILED-03.04-REV02`).
-Jalankan secara lokal dengan perintah: `streamlit run app.py`.
+Jalankan secara lokal dengan perintah:
+```bash
+pip install -r requirements.txt
+streamlit run app.py
+```
